@@ -105,7 +105,7 @@ def main():
     # LLMS_SYNC: llms.txt must carry current site facts
     try:
         _lt=open('llms.txt').read()
-        _llms_missing=[k for k in ['$40M','nterest reserve','/deals/','family office','deal-brief'] if k not in _lt]
+        _llms_missing=[k for k in ['$40M','nterest reserve','/deals/','family office'] if k not in _lt]
     except Exception:
         _llms_missing=['llms.txt unreadable']
     print(f"llms.txt fact sync: {'OK' if not _llms_missing else 'MISSING '+str(_llms_missing)}"); ok &= not _llms_missing

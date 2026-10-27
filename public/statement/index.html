@@ -226,7 +226,7 @@ dialog .actions .primary{margin-left:0}
 
 <section class="faq" aria-labelledby="faqH">
   <div class="faq-in">
-    <h2 id="faqH">Questions people ask</h2>
+    <h2 id="faqH">Personal Financial Statement FAQ</h2>
     <details><summary>What is a personal financial statement?</summary><p>It's a snapshot of what you own, what you owe, and what you earn. Commercial lenders ask for one so they can see the full picture behind your loan request.</p></details>
     <details><summary>Who sees my information?</summary><p>Only you, until you choose to share your finished statement. We don't see what you type while you fill it out, and closing the tab clears your entries. Sharing is always your decision.<span id="shareFaq" hidden></span></p></details>
     <details><summary>Why is there no Social Security number field?</summary><p>You don't need one on a financial statement, so we don't ask for it. If a lender needs your Social Security number, they collect it through their own secure application.</p></details>
@@ -627,9 +627,9 @@ V[10]=function(){
   } else {
     out+='<p class="lead" style="margin-top:20px">Save it as a PDF and send it to any lender you\'re working with. If you\'d like us to review it and talk through your options, call us at <span class="nb">'+esc(BRAND_PHONE)+'</span>. There\'s no obligation.</p>';
   }
-  out+='<div class="actions"><button type="button" class="btn" data-act="back">Back</button><button type="button" class="btn" data-act="reset">Start over</button><button type="button" class="btn primary" data-act="create">Create the statement</button></div>'+
+  out+='<div class="actions"><button type="button" class="btn" data-act="back">Back</button><button type="button" class="btn" data-act="reset">Start over</button><button type="button" class="btn primary" data-act="create">Create the statement</button><button type="button" class="btn primary" data-act="dlpdf">Download PDF</button><a class="btn" href="/">Return to the home page</a></div>'+
     '<p class="stat" id="cstat" role="status" tabindex="-1"></p>'+
-    '<p class="fb">If the print window did not open, allow pop-ups for this site and try again.</p>';
+    '<p class="fb">If the print window did not open, use Download PDF, or allow pop-ups for this site and try again.</p>';
   return out;
 };
 
@@ -733,6 +733,7 @@ document.addEventListener('click',function(e){
     case 'useRent': var r=0; S.props.forEach(function(p){r+=(p.rent||0)*12;}); S.f.inc_re=fmt(r); save(); render(); var f=$('#f_inc_re'); if(f) f.focus(); break;
     case 'reset': startOver(); break;
     case 'create': create(); break;
+    case 'dlpdf': downloadPdf(); break;
     case 'share': requestCode(false); break;
     case 'resend': requestCode(true); break;
     case 'confirm': confirmSend(); break;
@@ -829,6 +830,21 @@ function startOver(){
     try{sessionStorage.removeItem(KEY);}catch(e){}
     location.reload();
   });
+}
+function downloadPdf(){
+  if(problems().length){ go(10); return; }
+  var st=$('#cstat'), btn=document.querySelector('[data-act="dlpdf"]');
+  if(st) st.textContent='Creating your PDF.'; if(btn) btn.disabled=true;
+  fetch('/api/statement-pdf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({html:buildPrint(model(),true)})})
+    .then(function(r){ if(!r.ok) throw new Error('pdf'); return r.blob(); })
+    .then(function(bl){
+      var a=document.createElement('a'); a.href=URL.createObjectURL(bl); a.download='BluRidge-Personal-Financial-Statement.pdf';
+      document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href); a.remove();},1000);
+      if(st) st.textContent='Your PDF was saved to your downloads.'; if(btn) btn.disabled=false;
+    }).catch(function(){
+      if(btn) btn.disabled=false;
+      if(st) st.textContent='We couldn\'t create the PDF here. Use Create the statement to print it, or call us at '+BRAND_PHONE+'.';
+    });
 }
 function create(){
   var pr=problems();

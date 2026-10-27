@@ -327,7 +327,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const rr = (await db.query(`SELECT id, kind, name, business, email, phone, consent_text, consent_version, payload, notice_ok, length(pdf) len, substr(pdf,1,4) magic FROM submissions WHERE kind='request' AND email='jordan@example.com'`)).rows;
   chk('request stored once, kind request, PDF inside', rr.length === 1 && Buffer.from(rr[0].magic).toString() === '%PDF' && rr[0].len > 3000);
   const R0 = rr[0];
-  chk('request stores name, normalized phone, consent text and version', R0.name === 'Jordan Lee' && R0.phone === '801-555-0142' && /Reply STOP to opt out/.test(R0.consent_text) && R0.consent_version === '2026-10.3');
+  chk('request stores name, normalized phone, consent text and version', R0.name === 'Jordan Lee' && R0.phone === '801-555-0142' && /Reply STOP to opt out/.test(R0.consent_text) && R0.consent_version === '2026-10.4');
   chk('request payload keeps answers and the summary text', R0.payload.schema === 'request.v1' && R0.payload.answers.city === 'Provo' && R0.payload.answers.email === 'jordan@example.com' && /Provo/.test(R0.payload.summary) && !!R0.payload.facts);
   chk('Slack notice marked delivered', R0.notice_ok === true);
   const newMails = mails.slice(nMails), newSlack = slackPosts.slice(nSlack);
@@ -479,7 +479,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     chk(`${pg} page: retention states only 90 days, no encryption claim, no RETENTION setting`, !/(keep|kept|delete)[^.]{0,60}\d+ (months?|days?)/i.test(h.replace(/<style[\s\S]*?<\/style>/g, '').replace(/We keep your answers on this device for 30 days/g, '').replace(/in this tool for 90 days/g, '')) && !/encrypted[, ]+(access|database)|access-limited/i.test(h) && !/RETENTION_(MONTHS|DAYS)|VERIFY_DAYS/.test(h));
     chk(`${pg} page: names Resend, Slack and Render, says never sold, keeps 90 days then loan file as the law requires`, /Resend/.test(h) && /Slack/.test(h) && /Render/.test(h) && /don(&#39;|'|\\')?t sell|do not sell/i.test(h) && /for 90 days, then delete it/.test(h) && /as the law requires/.test(h));
     chk(`${pg} page: privacy link points to the site's privacy page`, /var PRIVACY_URL\s*=\s*'https:\/\/bluridgefunding\.com\/privacy\/'/.test(h));
-    chk(`${pg} page: consent version bumped`, /CONSENT_VERSION\s*=\s*'2026-10\.[23]'/.test(h));
+    chk(`${pg} page: consent version bumped`, /CONSENT_VERSION\s*=\s*'2026-10\.[2-9]'/.test(h));
   }
 
   // --- mobile: no sideways scroll; buttons and fields are tappable
@@ -610,7 +610,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const same = { 'Content-Type': 'application/json', Origin: base };
   const deal = (o, hdr = same) => fetch(base + '/api/submit-deal', { method: 'POST', headers: hdr, body: JSON.stringify(Object.assign({ name: 'Pat Kim', email: 'pat@example.com', phone: '801-555-0111', property_type: 'Retail', deal_notes: 'Need a bridge loan', _elapsed: 12 }, o)) });
   mails.length = 0;
-  r = await deal({}); chk('deal form: valid submission emails the team and stores nothing', r.status === 200 && mails.length === 1 && mails[0].to[0] === 'info@bluridgefunding.com' && mails[0].reply_to === 'pat@example.com' && /property type: Retail/.test(mails[0].text) && !/_elapsed/.test(mails[0].text));
+  r = await deal({}); chk('deal form: valid submission emails the team and stores nothing', r.status === 200 && mails.length === 1 && mails[0].to[0] === 'info@bluridgefunding.com' && mails[0].reply_to === 'pat@example.com' && /^Here's the details of the financing I'm seeking\. Please review and contact me with loan options\./.test(mails[0].text) && /Property type: Retail/.test(mails[0].text) && !/_elapsed/.test(mails[0].text));
   const dealRows = (await db.query(`SELECT count(*)::int AS n FROM submissions WHERE email='pat@example.com'`)).rows[0].n; chk('deal form leaves nothing in the database', dealRows === 0);
   mails.length = 0; r = await deal({ _subject: 'Deal brief from Pat\r\nBcc: evil@x.com' }); chk('deal form: subject cannot carry header injection', r.status === 200 && !/[\r\n]/.test(mails[0].subject) && mails[0].reply_to === 'pat@example.com');
   mails.length = 0; r = await deal({}, { 'Content-Type': 'application/json', Origin: 'https://evil.example.org' }); chk('deal form: other site origin is refused', r.status === 403 && mails.length === 0);
@@ -633,19 +633,33 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const sitep = await sctx.newPage(); const serrs = [];
   sitep.on('pageerror', (e) => serrs.push(String(e)));
   sitep.on('console', (m) => { const t = m.text(); if (/Content Security Policy|Refused to/i.test(t)) serrs.push(t); });
-  for (const pth of ['/', '/deal-brief/', '/privacy/', '/about/', '/no-such-page/']) { await sitep.goto(base + pth); await sitep.waitForTimeout(300); }
+  for (const pth of ['/', '/privacy/', '/about/', '/no-such-page/']) { await sitep.goto(base + pth); await sitep.waitForTimeout(300); }
   chk('site pages load without script errors or policy blocks', serrs.length === 0);
   if (serrs.length) console.log(serrs);
-  // deal brief send, end to end in the browser
-  await sitep.goto(base + '/deal-brief/'); await sitep.waitForTimeout(4500);
-  mails.length = 0;
-  await sitep.evaluate(() => { const f = document.querySelector('form'); for (const n of ['property_type', 'financing_type', 'deal_status', 'timeline']) { const el = f.elements[n]; el.selectedIndex = 1; } f.elements.property_location.value = 'Provo, UT'; });
-  await sitep.click('#buildBtn');
-  await sitep.click('#sendBtn');
-  await sitep.fill('#sendName', 'Browser Test'); await sitep.fill('#sendEmail', 'browser@example.com'); await sitep.fill('#sendPhone', '801-555-0133');
-  await sitep.click('#sendConfirmBtn');
-  await poll(() => mails.length > 0, 8000).catch(() => {});
-  chk('deal brief send works from the real page', mails.length === 1 && /Browser Test/.test(mails[0].text) && mails[0].reply_to === 'browser@example.com');
+  // the Deal Brief Builder is the same tool as Submit Deal Details
+  r = await getn('/deal-brief/'); chk('old deal brief address redirects to the request tool', r.status === 301 && r.headers.get('location') === '/request');
+  const rq2 = await sctx.newPage(); await rq2.goto(base + '/request');
+  chk('request page says Requested loan amount', (await (await fetch(base + '/request')).text()).includes("l:'Requested loan amount'"));
+  await rq2.close();
+  // PDF download works with no email and stores nothing
+  const subsBefore = (await db.query(`SELECT count(*)::int n FROM submissions`)).rows[0].n;
+  r = await fetch(base + '/api/request-pdf', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ answers: fx.FULL }) });
+  const pb = Buffer.from(await r.arrayBuffer());
+  chk('request PDF downloads without email', r.status === 200 && /pdf/.test(r.headers.get('content-type')) && pb.subarray(0, 4).toString() === '%PDF');
+  r = await fetch(base + '/api/request-pdf', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ answers: { purpose: 'nope' } }) });
+  chk('request PDF refuses a bad request', r.status === 400);
+  chk('PDF downloads store nothing', (await db.query(`SELECT count(*)::int n FROM submissions`)).rows[0].n === subsBefore);
+  r = await fetch(base + '/api/statement-pdf', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ html: '<script>alert(1)</script>' }) });
+  chk('statement PDF refuses unsafe html', r.status === 400);
+  { const dctx = await browser.newContext({ viewport: { width: 1200, height: 900 }, acceptDownloads: true }); const dp = await dctx.newPage();
+    await dp.goto(base + '/statement');
+    await dp.fill('#f_name', 'Jordan Rivera'); await dp.fill('#f_email', 'jordan@example.com'); await dp.fill('#f_phone', '(801) 555 0142'); await dp.click('body');
+    for (let i = 0; i < 9; i++) await dp.click('[data-act=next]');
+    chk('statement shows the FAQ title and a way back home', /Personal Financial Statement FAQ/.test(await dp.innerText('body')) && (await dp.$('a[href="/"].btn')) !== null);
+    const [dl] = await Promise.all([dp.waitForEvent('download', { timeout: 20000 }), dp.click('[data-act=dlpdf]')]);
+    const dbuf = fs.readFileSync(await dl.path());
+    chk('statement PDF downloads from the page', dbuf.subarray(0, 4).toString() === '%PDF');
+    await dctx.close(); }
   { let got429 = false; for (let i = 0; i < 40 && !got429; i++) got429 = (await deal({ _elapsed: 1 })).status === 429; chk('deal form: one connection is rate limited', got429); }
   await sctx.close();
 

@@ -1,6 +1,6 @@
 # BluRidge Funding LLC
 
-> Commercial real estate financing intermediary based in Kaysville, Utah. BluRidge arranges bridge loans and creative commercial financing in most states for business owners, investors, and property owners by connecting them with institutional, portfolio, and private capital. BluRidge is a broker, not a bank or direct lender. Commercial-only; no residential lending.
+> Commercial real estate financing intermediary based in Farmington, Utah. BluRidge arranges bridge loans and creative commercial financing in most states for business owners, investors, and property owners by connecting them with institutional, portfolio, and private capital. BluRidge is a broker, not a bank or direct lender. Commercial-only; no residential lending.
 
 Key facts:
 - Loan range: $250K to $40M+ ($250,000 to $40 million and up)
@@ -11,7 +11,7 @@ Key facts:
 - Capital sources: conventional lenders, SBA programs, debt funds, bridge lenders, and private and family office capital
 - Bridge closing speed: most deals close in less than a month; fastest 3 to 5 days on select programs
 - Serves: most states through a coast-to-coast capital network, based on the Wasatch Front in Utah (Salt Lake City, Provo, Ogden, St. George)
-- Contact: 801-706-2802, info@bluridgefunding.com, 375 N Main Suite 201, Kaysville UT 84037
+- Contact: 801-706-2802, info@bluridgefunding.com, 810 Shepard Lane Suite 209, Farmington UT 84025
 
 ## Guides
 - [How Commercial Financing Works](https://bluridgefunding.com/insights/31-how-commercial-financing-works-guide/): A first-time borrower's guide to conventional, SBA, bridge, and agency financing.
@@ -30,7 +30,7 @@ Key facts:
 - [Cash-Out Refinance on Commercial Property](https://bluridgefunding.com/insights/48-cash-out-refinance-commercial-property/)
 
 ## Tools
-- [Deal Brief Builder](https://bluridgefunding.com/deal-brief/): build a one-page commercial deal brief and send it for review
+- [Deal Brief Builder](https://bluridgefunding.com/request): build a one-page commercial deal brief and send it for review
 - [Commercial Loan Calculators](https://bluridgefunding.com/calculators/): Bridge cost, cash to close, maximum loan, DSCR, and 1031 deadline calculators.
 - [Personal Financial Statement Builder](https://bluridgefunding.com/statement): Builds a lender-ready PFS in the browser.
 - [Loan Comparison Chart](https://bluridgefunding.com/loan-comparison/): Bank, SBA, bridge, agency, and DSCR financing side by side.

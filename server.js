@@ -130,6 +130,8 @@ function buildApp(db) {
   // The site's old tool pages now live in the tools. Permanent redirects keep old links and search results working.
   app.get(/^\/submit-deal(\/(index\.html)?)?$/, (req, res) => res.redirect(301, '/request'));
   app.get(/^\/personal-financial-statement(\/(index\.html)?)?$/, (req, res) => res.redirect(301, '/statement'));
+  // The Deal Brief Builder and Submit Deal Details are one tool, so the old brief address goes to the same page.
+  app.get(/^\/deal-brief(\/(index\.html)?)?$/, (req, res) => res.redirect(301, '/request'));
 
   app.use('/admin', adminRouter(db));
 
@@ -158,7 +160,7 @@ function buildApp(db) {
       res.json({ ok: true });
     } catch (e) {
       console.error('code email failed:', e.message);
-      res.status(502).json({ error: 'mail', message: `We couldn't send the code. Check the email address and try again, or ${callUs}.` });
+      res.status(502).json({ error: 'mail', message: `We couldn't send the code right now. You can still download your PDF below, or ${callUs}.` });
     }
   });
 
@@ -251,6 +253,22 @@ function buildApp(db) {
       await db.query(`INSERT INTO audit_log (actor, action, submission_id) VALUES ('system','client_email_failed',$1)`, [id]).catch(() => {});
     }
     res.json(hasToken ? { ok: true, emailed } : { ok: true, emailed, token: token.issue(email) });
+  });
+
+  // ---- PDF download. No email and no stored record, so it works even when email is down ----
+  const pdfLimit = limiter({ windowMs: 60 * 60 * 1000, max: config.ipLimitPerHour, message: 'Too many requests from this connection. Try again in a little while.' });
+  const sendPdf = (res, buf, name) => res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${name}"`, 'Cache-Control': 'no-store' }).send(buf);
+  app.post('/api/request-pdf', pdfLimit, express.json({ limit: '256kb' }), async (req, res) => {
+    const a = cleanAnswers(req.body && req.body.answers);
+    if (!PURPOSES.includes(a.purpose)) return res.status(400).json({ error: 'invalid', message: 'Something was missing from your request. Refresh the page and try again.' });
+    try { sendPdf(res, (await pdf.renderRequestPdf(a, `http://127.0.0.1:${req.socket.localPort}`)).pdf, 'BluRidge-Financing-Request.pdf'); }
+    catch (e) { console.error('pdf failed:', e.message); res.status(500).json({ error: 'pdf', message: `We couldn't create your PDF. Try again in a minute, or ${callUs}.` }); }
+  });
+  app.post('/api/statement-pdf', pdfLimit, express.json({ limit: '1mb' }), async (req, res) => {
+    const html = req.body && req.body.html;
+    if (!pdf.validateHtml(html)) return res.status(400).json({ error: 'invalid', message: 'Your statement could not be turned into a PDF. Refresh the page and try again.' });
+    try { sendPdf(res, await pdf.renderPdf(html), 'BluRidge-Personal-Financial-Statement.pdf'); }
+    catch (e) { console.error('pdf failed:', e.message); res.status(500).json({ error: 'pdf', message: `We couldn't create your PDF. Try again in a minute, or ${callUs}.` }); }
   });
 
   // ---- The marketing site: the same files and rules it had before, now served from here ----
