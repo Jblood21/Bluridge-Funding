@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Financing Request | BluRidge Funding</title>
+<meta name="description" content="Answer a few questions and get a one-page summary that starts you toward the right financing.">
+<style>
+@font-face{font-family:"Plus Jakarta Sans";src:url(data:font/woff2;base64,{{FONT}}) format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
+:root{
+  --deep-navy:#0C1D3A;--bright-blue:#0A66C2;--charcoal:#1F2328;--gold:#C9A962;--steel-blue:#55718E;
+  --light-gray:#EEF1F5;--warm-white:#F7F5F0;--white:#FFFFFF;--navy-light:#17305A;--mist:#C9D2DB;--error:#B3261E;
+  --line-faint:rgba(12,29,58,.08);--line:rgba(12,29,58,.14);--line-strong:rgba(12,29,58,.28);
+  --on-dark-muted:rgba(247,245,240,.72);
+  --sans:"Plus Jakarta Sans",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--warm-white);color:var(--charcoal);font:400 16px/1.65 var(--sans)}
+a{color:var(--bright-blue)}
+.container{max-width:760px;margin:0 auto;padding:0 28px}
+/* header */
+.hdr{background:var(--white);border-bottom:1px solid var(--line-faint)}
+.hdr .in{max-width:1160px;margin:0 auto;padding:0 28px;height:104px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.hdr img{width:250px;height:auto;display:block}
+.hdr a.tel{font:500 14px/1.4 var(--sans);color:var(--steel-blue);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.hdr a.tel:hover{color:var(--deep-navy)}
+/* hero */
+.eyebrow{font:600 12px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--bright-blue)}
+.hero{padding:56px 0 8px}
+h1{font:700 44px/1.15 var(--sans);letter-spacing:-.015em;color:var(--deep-navy);margin:14px 0 18px}
+.lead{font:400 18px/1.6 var(--sans);color:var(--charcoal);margin:0;max-width:60ch}
+h2.sec{font:700 32px/1.18 var(--sans);letter-spacing:-.01em;color:var(--deep-navy);margin:0 0 6px}
+h2.sec::after{content:"";display:block;width:56px;height:4px;background:var(--gold);margin-top:14px}
+.sub{color:var(--steel-blue);font-size:15px;margin:14px 0 0}
+.scope{font:400 15px/1.6 var(--sans);color:var(--charcoal);margin:18px 0 0;max-width:62ch;padding-left:14px;border-left:3px solid var(--gold)}
+.scope+.scope{margin-top:10px}
+.pfs{margin:28px 0 0;padding:22px 24px;border:1px solid var(--line);background:#fff}
+.pfs p{margin:0 0 14px;max-width:62ch}
+/* progress */
+.prog{margin:36px 0 0}
+.prog .t{display:flex;justify-content:space-between;font:600 12px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--deep-navy);margin-bottom:10px}
+.prog .t span:last-child{color:var(--steel-blue)}
+.bar{height:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--deep-navy);transition:width .25s}
+/* form */
+.panel{background:var(--white);border:1px solid var(--line-faint);border-radius:14px;box-shadow:0 8px 26px rgba(12,29,58,.06);padding:32px;margin:28px 0 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px 22px;margin-top:28px}
+.field{min-width:0}.field.full{grid-column:1/-1}
+.field>label,.field>.lab{display:block;font:600 13px/1.4 var(--sans);color:var(--deep-navy);margin:0 0 6px}
+.field .opt{font-weight:400;color:var(--steel-blue)}
+.how{margin:4px 0 0;font-size:14px;line-height:1.55;color:var(--steel-blue)}
+.how summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--bright-blue)}
+.how p{margin:0 0 10px;max-width:62ch}
+.hint{font-size:14px;line-height:1.5;color:var(--steel-blue);margin:6px 0 0}
+input[type=text],input[type=email],input[type=tel],input[type=date],select,textarea{width:100%;min-height:48px;padding:11px 14px;background:var(--white);border:1px solid var(--line-strong);border-radius:8px;font:400 16px/1.4 var(--sans);color:var(--charcoal)}
+textarea{min-height:104px;resize:vertical}
+input.num{font-variant-numeric:tabular-nums}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--bright-blue);box-shadow:0 0 0 3px rgba(23,48,90,.18)}
+.err input,.err select,.err textarea{border-color:var(--error)}
+.msg{color:var(--error);font-size:14px;margin:6px 0 0}
+.choices{display:grid;gap:10px}
+.choices.c2{grid-template-columns:1fr 1fr}.choices.c3{grid-template-columns:repeat(3,1fr)}
+.choice{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 16px;background:var(--white);border:1px solid var(--line-strong);border-radius:8px;cursor:pointer;font:500 15px/1.35 var(--sans);color:var(--deep-navy)}
+.choice input{width:20px;height:20px;margin:0;accent-color:var(--deep-navy);flex:none}
+.choice:hover{border-color:var(--deep-navy)}
+.choice:has(input:checked){border-color:var(--deep-navy);background:var(--light-gray)}
+.choice:has(input:focus-visible){box-shadow:0 0 0 3px rgba(23,48,90,.28)}
+.affix{position:relative}
+.affix i{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--steel-blue);pointer-events:none}
+.affix input{padding-left:28px}
+.affix.r i{left:auto;right:14px}.affix.r input{padding-left:14px;padding-right:30px}
+.live{margin:26px 0 0;padding:16px 20px;background:var(--light-gray);border-radius:10px;font:500 15px/1.5 var(--sans);color:var(--deep-navy);display:none}
+.live b{font-variant-numeric:tabular-nums}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:34px;flex-wrap:wrap}
+.btn{min-height:52px;padding:0 28px;border-radius:8px;font:600 15px/1.2 var(--sans);cursor:pointer;border:1px solid transparent;transition:background .12s,transform .08s}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:3px solid var(--navy-light);outline-offset:2px}
+.btn-primary{background:var(--deep-navy);color:var(--warm-white)}
+.btn-primary:hover{background:var(--navy-light)}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn-outline{background:transparent;color:var(--deep-navy);border-color:var(--line-strong)}
+.btn-outline:hover{background:var(--light-gray)}
+.btn-text{background:none;border:0;color:var(--steel-blue);padding:0 4px;min-height:48px;font:500 15px var(--sans);cursor:pointer}
+.btn-text:hover{color:var(--deep-navy)}
+.note{font-size:14px;color:var(--steel-blue);margin:18px 0 0}
+/* band */
+.band{background:var(--deep-navy);color:var(--warm-white);margin-top:72px;border-top:1px solid var(--gold)}
+.band .in{max-width:1160px;margin:0 auto;padding:44px 28px;display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.band img{width:210px;height:auto;display:block}
+.band .c{font-size:14px;line-height:1.7;color:var(--on-dark-muted)}
+.band .c b{display:block;color:var(--warm-white);font-weight:600}
+.band a{color:#5AA2E8}
+.legal{font-size:12px;line-height:1.7;color:var(--on-dark-muted);max-width:60ch;margin-top:18px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--deep-navy);color:var(--warm-white);padding:12px 18px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:9}
+.toast.on{opacity:1}
+.rank{display:grid;gap:10px}
+.rk{display:flex;align-items:center;gap:16px;width:100%;min-height:60px;padding:10px 18px;background:var(--light-gray);border:1px solid transparent;border-radius:12px;cursor:pointer;font:600 16px var(--sans);color:var(--deep-navy);text-align:left}
+.rk .dot{flex:none;width:34px;height:34px;border-radius:50%;border:2px dashed #6B7A90;display:flex;align-items:center;justify-content:center;font:700 14px var(--sans);color:#fff}
+.rk .tp{margin-left:auto;font:400 14px var(--sans);color:#5B6B82}
+.rk:hover{border-color:var(--deep-navy)}
+.rk:focus-visible{outline:3px solid #0A66C2;outline-offset:2px}
+.rk[aria-pressed=true]{background:#fff;border-color:var(--deep-navy)}
+.rk[aria-pressed=true] .dot{border:2px solid var(--deep-navy);background:var(--deep-navy)}
+.rk[aria-pressed=true] .tp{display:none}
+.resume{margin:28px 0 0;padding:20px 24px;background:var(--light-gray);border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.resume p{margin:0;font:500 15px/1.5 var(--sans);color:var(--deep-navy)}
+.resume div{display:flex;gap:10px;flex-wrap:wrap}
+.stagewrap{overflow-x:auto;margin:28px 0 0;padding:2px}
+.paper{width:8.5in;margin:0 auto;background:var(--white);box-shadow:0 8px 26px rgba(12,29,58,.12);padding:.5in .6in .45in}
+.wide .container{max-width:960px}
+/* ============ THE ONE-PAGE SUMMARY ============ */
+.sum{width:7.3in;font:400 8.2pt/1.3 var(--sans);color:var(--charcoal)}
+.sum .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12pt}
+.sum .top img{width:1.5in;height:auto;display:block}
+.sum .top .d{font:600 7.5pt/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--steel-blue);text-align:right;padding-top:4pt}
+.sum .top .d .ct{font:500 8pt/1.45 var(--sans);letter-spacing:0;text-transform:none;color:var(--charcoal);margin-top:4pt}
+.sum .lbl{font:600 7.5pt/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--bright-blue);margin:9pt 0 0}
+.sum h1{font:700 17pt/1.18 var(--sans);letter-spacing:-.01em;color:var(--deep-navy);margin:3pt 0 5pt}
+.sum .lede{font:400 9pt/1.4 var(--sans);margin:0 0 5pt}
+.sum .stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--light-gray);border-radius:5pt;margin:0 0 4pt}
+.sum .stats div{padding:5pt 9pt;border-left:1px solid var(--line)}
+.sum .stats div:first-child{border-left:0}
+.sum .stats small{display:block;font:600 7pt/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--steel-blue)}
+.sum .stats strong{display:block;font:700 13pt/1.25 var(--sans);color:var(--deep-navy);font-variant-numeric:tabular-nums;margin-top:1pt}
+.sum h2{font:700 9pt/1.3 var(--sans);color:var(--deep-navy);margin:6pt 0 2pt;padding-bottom:3pt;position:relative}
+.sum h2::after{content:"";position:absolute;left:0;bottom:-1pt;width:34pt;height:2pt;background:var(--gold)}
+.sum table{width:100%;border-collapse:collapse}
+.sum td{padding:1pt 0;border-bottom:1px solid var(--line);vertical-align:top}
+.sum td:first-child{width:41%;color:var(--steel-blue);padding-right:8pt}
+.sum td:last-child{color:var(--charcoal);font-variant-numeric:tabular-nums}
+.sum .np{color:var(--steel-blue);font-style:italic}
+.sum .two{display:grid;grid-template-columns:1fr 1fr;gap:0 20pt;align-items:start}
+.sum p{margin:0}
+.sum .gp{margin-top:3pt}
+.sum .gp b{font-weight:600;color:var(--deep-navy)}
+.sum .foot{margin-top:7pt;padding-top:5pt;border-top:1px solid var(--line);font-size:7pt;line-height:1.5;color:var(--steel-blue)}
+@media(max-width:700px){
+  h1{font-size:34px}.hdr .in{height:84px;padding:0 18px}.hdr img{width:200px}
+  .container{padding:0 18px}.panel{padding:22px 18px}.grid{grid-template-columns:1fr}
+  .choices.c2,.choices.c3{grid-template-columns:1fr}.hero{padding-top:36px}
+  .resume div,.resume .btn{width:100%}
+  .actions .btn{width:100%}.actions{flex-direction:column-reverse;align-items:stretch}
+}
+@media print{
+  @page{size:Letter;margin:.4in .6in .4in}
+  body{background:#fff}
+  body.printing>*:not(#app){display:none!important}
+  body.printing #root>*:not(.keep){display:none!important}
+  body.printing #app,body.printing #root{padding:0!important;margin:0!important;max-width:none!important;width:auto!important}
+  body.printing .keep{margin:0!important;padding:0!important}
+  body.printing .keep .stagewrap{overflow:visible;margin:0;padding:0}
+  body.printing .keep>*:not(.stagewrap){display:none!important}
+  body.printing .paper{width:auto;box-shadow:none;padding:0;margin:0}
+  body.printing .sum{width:auto}
+  .sum,.sum *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header class="hdr"><div class="in"><a href="/" aria-label="BluRidge Funding home"><img src="data:image/png;base64,{{LOGO}}" alt="BluRidge Funding" width="250" height="87"></a><a class="tel" href="tel:8017062802">801-706-2802</a></div></header>
+<main id="app"><div class="container" id="root"></div></main>
+<footer class="band"><div class="in">
+  <div><img src="data:image/png;base64,{{LOGO_REV}}" alt="BluRidge Funding" width="210" height="73"><p class="legal">BluRidge Funding helps commercial real estate owners, investors and business borrowers evaluate financing options and present their requests to appropriate capital sources. We use the information you provide to review your request. Nothing here is an application, a commitment to lend, or an offer of terms.</p></div>
+  <div class="c"><b>Alan Blood, Managing Partner</b>801-706-2802<br><a href="mailto:alanblood@bluridgefunding.com">alanblood@bluridgefunding.com</a></div>
+</div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var API='/api';
+var PRIVACY_URL='https://bluridgefunding.com/privacy/';                                  /* address of the privacy policy. Leave blank until it exists. When set, a link appears in the privacy note by the consent box */
+var CONSENT_VERSION='2026-10.3';                     /* change this whenever the consent or privacy words change */
+var CONSENT_TEXT='By checking this box, you agree that BluRidge Funding may contact you at the email and phone number you provided, by phone call or text message (SMS), sometimes using automated technology, about your inquiry and related financing services, including marketing messages. Consent is not a condition of getting financing. Msg & data rates may apply. Reply STOP to opt out.';
+var BRAND_PHONE='801-706-2802';                      /* the number in this page's header and footer */
+/* One confirmed-email pass is shared with the personal financial statement tool, because both tools live at the same address. */
+var VT_KEY='bluridge.pass';
+function vget(email){try{var o=JSON.parse(localStorage.getItem(VT_KEY)||'null');if(o&&o.e===String(email||'').trim().toLowerCase()&&o.t&&o.x>Date.now())return o.t}catch(e){}return ''}
+function vset(email,tok){try{var m=/^v1\.(\d+)\./.exec(tok||'');localStorage.setItem(VT_KEY,JSON.stringify({e:String(email||'').trim().toLowerCase(),t:tok,x:m?Number(m[1])*1000:Date.now()+86400000}))}catch(e){}}
+function vclear(){try{localStorage.removeItem(VT_KEY)}catch(e){}}
+
+var A={step:0,purpose:'',use:''};
+var KEY='bluridge.financing.v1',TTL=30*24*3600*1000;
+var SAVED=load();
+function load(){try{var j=JSON.parse(localStorage.getItem(KEY));if(j&&j.a&&Date.now()-j.t<TTL)return j;localStorage.removeItem(KEY)}catch(e){}return null}
+var persistNow=function(){try{var o={};Object.keys(A).forEach(function(k){if(k.charAt(0)!=='_'&&k!=='step'&&A[k]!=='')o[k]=A[k]});if(Object.keys(o).length<=0)return;o.step=Math.min(A.step,GATE);localStorage.setItem(KEY,JSON.stringify({t:Date.now(),a:o}))}catch(e){}};
+var tmr;function persist(){clearTimeout(tmr);tmr=setTimeout(persistNow,300)}
+function clearAll(){try{localStorage.removeItem(KEY)}catch(e){}Object.keys(A).forEach(function(k){delete A[k]});A.step=0;A.purpose='';A.use='';SAVED=null}
+var STEPS=['The property','Your request','Income and finances','Your goals','Your details','Your summary'];
+var GATE=4,SUM=5;
+var TYPES=['Multifamily','Office','Retail','Industrial or warehouse','Mixed-use','Hotel or hospitality','Self-storage','Medical office','Senior living','Small residential rental (1 to 4 units)','Land','Other'];
+var STATES='AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC'.split(' ');
+var TIMING=['As soon as possible','Within 30 days','Within 60 days','Within 90 days','No set date'];
+var CREDIT=['760 or higher','720 to 759','680 to 719','640 to 679','Below 640','Not sure'];
+var NETW=['Under $500K','$500K to $1M','$1M to $5M','$5M to $10M','Over $10M'];
+var LIQ=['Under $100K','$100K to $250K','$250K to $1M','Over $1M'];
+var OWNED=['None','1 to 3','4 to 10','11 or more'];
+var LOANTYPES=['Bank or credit union loan','SBA 504 or 7(a)','CMBS or conduit','Agency (Fannie Mae or Freddie Mac)','Life company','Bridge or hard money','Seller financing','Construction loan','Private or family loan','Other','No current loan'];
+var LSTATUS=['Current and in good standing','Behind on payments','In default or notice received','Matured or maturing soon, no extension offered','Lender has declined to renew','Loan is in forbearance or workout','Loan is being sold or transferred','Not sure'];
+var OPENAPP=['No open applications','Yes, on this property','Yes, on other properties','Yes, on this property and others'];
+var FIRM=['Hard deadline','Target, with some flexibility','No set date'];
+var UNITS=['1','2','3','4','5 to 10','11 to 20','21 to 50','51 to 100','Over 100'];
+var YEARS=['2020 or newer','2010 to 2019','2000 to 2009','1990 to 1999','1980 to 1989','1970 to 1979','Before 1970'];
+var SQFT=['Under 5,000','5,000 to 10,000','10,000 to 25,000','25,000 to 50,000','50,000 to 100,000','Over 100,000'];
+var OCC=['95% to 100%','90% to 94%','80% to 89%','70% to 79%','50% to 69%','Under 50%','Not yet leased'];
+var OCCMID={'95% to 100%':97.5,'90% to 94%':92,'80% to 89%':84.5,'70% to 79%':74.5,'50% to 69%':59.5,'Under 50%':35,'Not yet leased':0};
+var BIZYRS=['Under 2 years','2 to 5 years','5 to 10 years','Over 10 years'];
+var RATES=['Under 4%','4% to 5%','5% to 6%','6% to 7%','7% to 8%','8% to 10%','Over 10%','Not sure'];
+var ROOMS=['Under 20','20 to 50','51 to 100','101 to 150','151 to 250','Over 250'];
+var CSTAT=[['contract','Under contract'],['pending','Pending (offer made or in negotiation)'],['none','No specific property yet']];
+var RNATURE=['Full demolition and remodel','Partial renovation'];
+var RAREA=['Interior','Exterior','Both interior and exterior','Something else'];
+var APPRAGE=['Under 3 months','3 to 6 months','6 to 12 months','Over 12 months'];
+var YN=[['Yes','Yes'],['No','No']];
+var RANK=['Speed','Rate','Upfront cost','Longer-term loan','Something else'];
+var MATS=(function(){var o=['Already matured'],d=new Date();for(var i=0;i<48;i++){o.push(new Date(d.getFullYear(),d.getMonth()+i,1).toLocaleDateString('en-US',{month:'long',year:'numeric'}))}o.push('More than 4 years out','Not sure');return o})();
+var CSTART=['Already started','Within 3 months','3 to 6 months','6 to 12 months','Not yet scheduled'];
+var CTIME=['Under 6 months','6 to 12 months','12 to 18 months','18 to 24 months','Over 24 months'];
+var ROLE=['Owner','Partner or principal','Other, directly involved in the deal'];
+
+/* field definitions: t = text|tel|email|money|pct|int|select|radio|area */
+var F={
+0:[
+ {id:'purpose',l:'I want to',t:'radio',full:1,c:'c2',o:[['buy','Buy it'],['build','Build it'],['rehab','Rehab it'],['refi','Refinance it'],['cash','Refinance and take cash out']],req:'Choose one.'},
+ {id:'rtype',l:'Are you buying the property and rehabbing it, or rehabbing one you own?',t:'radio',full:1,c:'c2',o:[['buy','Buying it and rehabbing it'],['own','Rehabbing a property I own']],req:'Choose one.',show:function(){return A.purpose==='rehab'}},
+ {id:'cstat',l:'Where does the purchase stand?',t:'radio',full:1,c:'c3',o:CSTAT,req:'Choose one.',show:function(){return pur()}},
+ {id:'pname',l:'Property name',t:'text',opt:1,full:1},
+ {id:'addr',l:'Street address',t:'text',full:1,req:'Add the street address.',opt:function(){return pur()&&A.cstat==='pending'},show:function(){return !(pur()&&A.cstat==='none')}},
+ {id:'city',l:function(){return pur()&&A.cstat==='none'?'City or target market':'City'},t:'text',req:'Add the city.'},
+ {id:'state',l:'State',t:'select',o:STATES,req:'Choose the state.'},
+ {id:'ptype',l:'Property type',t:'select',o:TYPES,req:'Choose the property type.'},
+ {id:'units',l:function(){return /Hotel/.test(A.ptype||'')?'Number of rooms':'Number of units'},t:'select',o:function(){return /Hotel/.test(A.ptype||'')?ROOMS:UNITS},req:'Choose one.',show:function(){return /Multifamily|Mixed|Senior|Small|Self|Hotel/.test(A.ptype||'')}},
+ {id:'sqft',l:'Approximate total square footage',t:'int',suffix:'sq ft',opt:1},
+ {id:'year',l:'Year built',t:'select',o:YEARS,opt:1,show:function(){return A.purpose!=='build'}},
+ {id:'use',l:'How is the property used?',t:'radio',full:1,c:'c3',o:[['own','I or my business occupy it'],['rent','Rented to others'],['both','Both']],req:'Choose one.'}
+],
+1:[
+ {id:'price',l:'Purchase price',t:'money',show:function(){return pur()},req:'Add the price.'},
+ {id:'loan',l:'Loan amount you want',t:'money',show:function(){return acq()},req:'Add the loan amount.',hint:function(){return A.purpose==='rehab'?'Include any rehab costs you want financed.':''}},
+ {id:'land',l:'Land cost or current land value',t:'money',show:function(){return A.purpose==='build'},req:'Add the land cost.',hint:'Enter 0 if the land is already paid for.'},
+ {id:'cbudget',l:'Construction budget',t:'money',show:function(){return A.purpose==='build'},req:'Add the construction budget.',hint:'Hard and soft costs.'},
+ {id:'cstart',l:'Planned construction start',t:'select',o:CSTART,req:'Choose one.',show:function(){return A.purpose==='build'}},
+ {id:'ctime',l:'Expected construction duration',t:'select',o:CTIME,req:'Choose one.',show:function(){return A.purpose==='build'}},
+ {id:'value',l:function(){return A.purpose==='rehab'?'Estimated value today, as is':'Estimated value today'},t:'money',show:function(){return isOwn()},req:'Add your estimate.',hint:'Your best estimate is fine.'},
+ {id:'bal',l:'Current loan balance',t:'money',show:function(){return isOwn()},hint:'Enter 0 if there is no loan.',req:'Add the balance.'},
+ {id:'newloan',l:'New loan amount you want',t:'money',show:function(){return A.purpose==='cash'||(A.purpose==='rehab'&&A.rtype==='own')},req:'Add the loan amount.',hint:function(){return A.purpose==='rehab'?'Include any rehab costs you want financed.':''}},
+ {id:'rbudget',l:'Rehab budget',t:'money',show:function(){return A.purpose==='rehab'},req:'Add the rehab budget.',hint:'Hard and soft costs.'},
+ {id:'rnature',l:'What kind of rehab is it?',t:'select',o:RNATURE,req:'Choose one.',show:function(){return A.purpose==='rehab'}},
+ {id:'rarea',l:'Where is the work?',t:'select',o:RAREA,req:'Choose one.',show:function(){return A.purpose==='rehab'}},
+ {id:'rother',l:'Tell us what the work involves',t:'text',full:1,req:'Add a short description.',show:function(){return A.purpose==='rehab'&&A.rarea==='Something else'}},
+ {id:'rstart',l:'Planned rehab start',t:'select',o:CSTART,req:'Choose one.',show:function(){return A.purpose==='rehab'}},
+ {id:'rtime',l:'Expected rehab duration',t:'select',o:CTIME,req:'Choose one.',show:function(){return A.purpose==='rehab'}},
+ {id:'prosp',l:'Do you have a detailed project prospectus?',t:'radio',full:1,c:'c3',o:[['Yes','Yes'],['In progress','In progress'],['No','No']],opt:1,show:function(){return proj()}},
+ {id:'prospreq',l:'Can you provide it for review on request?',t:'radio',full:1,c:'c2',o:YN,opt:1,show:function(){return proj()&&A.prosp==='Yes'}},
+ {id:'ltype',l:'Current loan type',t:'select',o:LOANTYPES,opt:1,show:function(){return isOwn()}},
+ {id:'lstatus',l:'Status with your current lender',t:'select',o:LSTATUS,req:'Choose one.',show:function(){return isOwn()}},
+ {id:'rate',l:'Current interest rate',t:'select',o:RATES,opt:1,show:function(){return isOwn()}},
+ {id:'mat',l:'Current loan matures',t:'select',o:MATS,opt:1,show:function(){return isOwn()}},
+ {id:'appr',l:'Has an appraisal been completed recently?',t:'radio',full:1,c:'c3',o:[['Yes','Yes'],['No','No'],['Not sure','Not sure']],opt:1,show:function(){return A.purpose!=='build'&&!(pur()&&A.cstat==='none')}},
+ {id:'apprage',l:'About how long ago?',t:'select',o:APPRAGE,opt:1,show:function(){return A.appr==='Yes'&&A.purpose!=='build'}},
+ {id:'apprshare',l:'Is it available for review on request?',t:'radio',c:'c2',o:YN,opt:1,show:function(){return A.appr==='Yes'&&A.purpose!=='build'}},
+ {id:'closeDate',l:'Target closing date or deadline',t:'date',req:'Add a target date.'},
+ {id:'deadline',l:'How firm is the date?',t:'select',o:FIRM,opt:1},
+ {id:'openapp',l:'Any open financing applications right now?',t:'select',o:OPENAPP,opt:1,full:1},
+ {id:'openwho',l:'Which lender, and where does it stand?',t:'text',opt:1,full:1,show:function(){return !!A.openapp&&A.openapp!=='No open applications'},ph:'e.g. Local bank, appraisal ordered; or two other lenders, awaiting terms'}
+],
+2:[
+ {id:'occ',l:'Occupied today',t:'select',o:OCC,req:'Choose one.',show:function(){return A.use!=='own'&&A.purpose!=='build'},hint:'How much of the space is leased.'},
+ {id:'occyr',l:'Has it been occupied for the last 12 months?',t:'radio',c:'c2',o:[['Yes','Yes'],['No','No, less than 12 months']],req:'Choose one.',show:function(){return A.use!=='own'&&A.purpose!=='build'}},
+ {id:'occsince',l:'Date it was first rented',t:'date',opt:1,show:function(){return A.use!=='own'&&A.purpose!=='build'&&A.occyr==='No'},hint:'An approximate date is fine.'},
+ {id:'rent',l:function(){return A.purpose==='build'?'Expected monthly rent when complete':'Total rent collected each month'},t:'money',req:'Add the monthly rent.',show:function(){return A.use!=='own'}},
+ {id:'opex',l:'Approximate annual operating expenses',t:'money',req:'Add an estimate.',show:function(){return A.use!=='own'},hint:'Taxes, insurance, repairs, management. A rough figure is fine.'},
+ {id:'tenants',l:'Main tenants or lease terms',t:'text',opt:1,full:1,show:function(){return A.use!=='own'},ph:'Example: three tenants, average lease 4 years remaining'},
+ {id:'biz',l:'Business that uses the property',t:'text',opt:1,show:function(){return A.use!=='rent'},full:1},
+ {id:'bizyrs',l:'Years in business',t:'select',o:BIZYRS,opt:1,show:function(){return A.use!=='rent'}},
+ {id:'bizrev',l:'As-is yearly business revenue',t:'money',opt:1,show:function(){return A.use!=='rent'}},
+ {id:'entity',l:'Borrowing entity',t:'text',opt:1,full:1,ph:'Name of the LLC or company that will own the property, if any'},
+ {id:'credit',l:'Primary borrower credit score (estimate)',t:'select',o:CREDIT,req:'Choose a range.',hint:'The owner or guarantor with the largest stake.'},
+ {id:'nw',l:'Net worth (estimate)',t:'select',o:NETW,opt:1},
+ {id:'liq',l:'Cash and liquid assets',t:'select',o:LIQ,opt:1},
+ {id:'owned',l:'Other investment or commercial property you own',t:'select',o:OWNED,opt:1},
+ {id:'hist',l:'Any bankruptcy or foreclosure in the last 7 years?',t:'radio',c:'c2',o:YN,opt:1},
+ {id:'late',l:'Any late payments in the last 2 years?',t:'radio',c:'c2',o:YN,opt:1},
+ {id:'histd',l:'Brief explanation of the circumstances',t:'text',opt:1,full:1,show:function(){return A.hist==='Yes'||A.late==='Yes'}}
+],
+3:[
+ {id:'goal',l:'What is the goal of this deal?',t:'area',full:1,opt:1,ph:'e.g. Acquire a stabilized 24-unit and lock long-term financing; or bridge a value-add until it stabilizes.'},
+ {id:'rank',l:'What matters most on this deal? Tap in order of importance.',t:'rank',full:1,opt:1},
+ {id:'notes',l:'Anything else we should know about this deal?',t:'area',full:1,opt:1,ph:'Occupancy, condition, recent improvements, tenant situation, prior declines, or anything unusual.'}
+],
+4:[
+ {id:'name',l:'Your name',t:'text',req:'Add your name.'},
+ {id:'role',l:'Your role',t:'select',o:ROLE,req:'Choose your role.'},
+ {id:'email',l:'Email',t:'email',req:'Add a valid email.'},
+ {id:'phone',l:'Phone',t:'tel',req:'Add a phone number.'},
+ {id:'pfs',l:'I would also like to complete a personal financial statement now, so BluRidge can give me a more thorough look at my financing options. What I have entered here fills in automatically.',t:'check',full:1},
+ {id:'consent',l:CONSENT_TEXT,t:'check',full:1,req:'Check the box to open your summary.'}
+]};
+
+/* ---------- helpers ---------- */
+function $(s,r){return (r||document).querySelector(s)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function num(v){var n=parseFloat(String(v==null?'':v).replace(/[^0-9.\-]/g,''));return isNaN(n)?null:n}
+function usd(n){return n==null?null:'$'+Math.round(n).toLocaleString('en-US')}
+function short(n){if(n==null)return null;if(n>=1e6)return '$'+(Math.round(n/1e4)/100)+'M';if(n>=1e3)return '$'+Math.round(n/1e3)+'K';return '$'+n}
+function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on')},2000)}
+function acq(){return A.purpose==='buy'||A.purpose==='build'||(A.purpose==='rehab'&&A.rtype==='buy')}
+function pur(){return A.purpose==='buy'||(A.purpose==='rehab'&&A.rtype==='buy')}
+function isOwn(){return A.purpose==='refi'||A.purpose==='cash'||(A.purpose==='rehab'&&A.rtype==='own')}
+function proj(){return A.purpose==='build'||A.purpose==='rehab'}
+function isOpt(f){return typeof f.opt==='function'?f.opt():!!f.opt}
+function avail(v){return v==='Yes'?', available for review on request':(v==='No'?', not available for review':'')}
+function sqftText(v){return /^[\d,]+$/.test(String(v))?Number(String(v).replace(/,/g,'')).toLocaleString('en-US'):String(v)}
+function visible(f){return !f.show||f.show()}
+function fields(i){return F[i].filter(visible)}
+
+/* ---------- render ---------- */
+function fieldHTML(f){
+  var v=A[f.id]==null?'':A[f.id];if(f.t==='money'&&num(v)!=null)v=num(v).toLocaleString('en-US');var id='f_'+f.id,lab=esc(typeof f.l==='function'?f.l():f.l)+(isOpt(f)?' <span class="opt">(optional)</span>':'');
+  var cls='field'+(f.full?' full':'')+(A._err&&A._err[f.id]?' err':'');
+  var h='<div class="'+cls+'" data-f="'+f.id+'">';
+  if(f.t==='rank'){
+    h+='<div class="lab" id="l_rank">'+lab+'</div><div class="rankwrap">'+rankHTML()+'</div>';
+  }else if(f.t==='check'){
+    h+='<label class="choice" style="align-items:flex-start;font-weight:400;line-height:1.5"><input type="checkbox" id="'+id+'"'+(v?' checked':'')+' style="margin:3px 12px 0 0;flex:none">'+esc(f.l)+'</label>';
+  }else if(f.t==='radio'){
+    h+='<div class="lab" id="l_'+f.id+'">'+lab+'</div><div class="choices '+(f.c||'')+'" role="radiogroup" aria-labelledby="l_'+f.id+'">';
+    (typeof f.o==='function'?f.o():f.o).forEach(function(o){h+='<label class="choice"><input type="radio" name="'+f.id+'" value="'+esc(o[0])+'"'+(v===o[0]?' checked':'')+'>'+esc(o[1])+'</label>'});
+    h+='</div>';
+  }else{
+    h+='<label for="'+id+'">'+lab+'</label>';
+    if(f.t==='select'){h+='<select id="'+id+'"><option value="">Choose one</option>'+(typeof f.o==='function'?f.o():f.o).map(function(o){return '<option'+(v===o?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>'}
+    else if(f.t==='area'){h+='<textarea id="'+id+'" placeholder="'+esc(f.ph||'')+'">'+esc(v)+'</textarea>'}
+    else{
+      var type=f.t==='email'?'email':(f.t==='tel'?'tel':(f.t==='date'?'date':'text')),mode=(f.t==='money'||f.t==='pct'||f.t==='int')?' inputmode="decimal"':'';
+      var inp='<input id="'+id+'" type="'+type+'"'+mode+' class="'+((f.t==='money'||f.t==='pct'||f.t==='int')?'num':'')+'" value="'+esc(v)+'" placeholder="'+esc(f.ph||'')+'" autocomplete="'+(f.id==='email'?'email':f.id==='phone'?'tel':f.id==='name'?'name':'off')+'">';
+      if(f.t==='money')inp='<div class="affix"><i>$</i>'+inp+'</div>';
+      else if(f.t==='pct')inp='<div class="affix r">'+inp+'<i>%</i></div>';
+      else if(f.suffix)inp='<div class="affix r">'+inp+'<i style="font-size:13px">'+f.suffix+'</i></div>';
+      h+=inp;
+    }
+    var hn=typeof f.hint==='function'?f.hint():f.hint;if(hn)h+='<p class="hint">'+esc(hn)+'</p>';
+  }
+  if(A._err&&A._err[f.id])h+='<p class="msg" role="alert">'+esc(A._err[f.id])+'</p>';
+  return h+'</div>';
+}
+function rankHTML(){
+  var r=A.rank||[],h='<div class="rank" role="group" aria-labelledby="l_rank">';
+  RANK.forEach(function(n){var i=r.indexOf(n);h+='<button type="button" class="rk" data-rk="'+esc(n)+'" aria-pressed="'+(i>-1)+'" aria-label="'+esc(n)+(i>-1?', ranked '+(i+1)+'. Tap to remove.':', tap to rank')+'"><span class="dot">'+(i>-1?(i+1):'')+'</span><span>'+esc(n)+'</span><span class="tp">tap to rank</span></button>'});
+  return h+'</div><p style="text-align:center;margin:10px 0 0"><button type="button" class="btn btn-text" id="clearrank" style="text-decoration:underline">Clear ranking</button></p>';
+}
+var HEAD=[
+ ['What do you need, and where?',''],
+ ['The numbers and the timeline',''],
+ ['Income and finances','Estimates are fine. We only need a general picture.'],
+ ['What matters to you?',''],
+ ['Where should we send your summary?','Your summary is ready. Add your contact details and we will email you a code to open it. Our team will follow up to review your options.']
+];
+function render(){
+  document.body.classList.toggle('wide',A.step===SUM);
+  var root=$('#root'),s=A.step,h='';
+  if(s===0){h+='<section class="hero"><div class="eyebrow">Financing request</div><h1>Tell us what you want to finance.</h1><p class="lead">Answer a few questions to create a one-page summary that will get you started finding the right financing solution.</p><p class="sub">About five minutes. Alan or Dillan reads every request and comes back to you with options.</p><p class="scope">You are creating a project overview. An underwriter or funding source can use it for a first look, and you can attach it to a complete submission for underwriting review. A complete submission also needs a personal financial statement from each principal and additional documentation.</p><p class="scope">You can skip any question marked optional. The more you tell us, the more accurate your first look will be.</p></section>'}
+  if(s===0&&SAVED){h+='<div class="resume"><p>You started a request on '+esc(new Date(SAVED.t).toLocaleDateString('en-US',{month:'long',day:'numeric'}))+'.</p><div><button class="btn btn-primary" id="resume" type="button">Continue where I left off</button><button class="btn btn-outline" id="fresh" type="button">Start over</button></div></div>'}
+  if(s<SUM)h+='<div class="prog" role="group" aria-label="Progress"><div class="t"><span>Step '+(s+1)+' of '+STEPS.length+'</span></div><div class="bar" role="progressbar" aria-label="Steps completed" aria-valuemin="1" aria-valuemax="'+STEPS.length+'" aria-valuenow="'+(s+1)+'"><i style="width:'+((s+1)/STEPS.length*100)+'%"></i></div></div>';
+  if(s<SUM){
+    h+='<section class="panel"><h2 class="sec" id="stH" tabindex="-1">'+HEAD[s][0]+'</h2>'+(HEAD[s][1]?'<p class="sub">'+HEAD[s][1]+'</p>':'')+'<div class="grid" id="grid">'+fields(s).map(fieldHTML).join('')+(s===GATE?privacyBlock():'')+(s===GATE&&A._codeSent?codeBlock():'')+(s===GATE&&!A._codeSent&&A._gateErr?'<p class="msg" role="alert" style="grid-column:1/-1">'+esc(A._gateErr)+'</p>':'')+(s===GATE?'<div style="position:absolute;left:-9999px" aria-hidden="true"><label>Website<input id="hp" tabindex="-1" autocomplete="off"></label></div>':'')+'</div><div id="live" class="live"></div>';
+    h+='<div class="actions">'+(s>0?'<button class="btn btn-text" id="back" type="button">Back</button>':'<span></span>')+'<button class="btn btn-primary" id="next" type="button"'+(A._busy?' disabled':'')+'>'+(A._busy?'One moment...':(s===GATE?gateLabel():'Continue'))+'</button></div><p class="note">We keep your answers on this device for 30 days. <button class="btn-text" id="clear" type="button" style="min-height:44px;text-decoration:underline">Clear my answers</button></p></section>';
+  }else{
+    h+=summaryStep();
+  }
+  root.innerHTML=h;
+  if(s<SUM)updLive();
+  var hd=$('#stH');if(hd&&A._focus){hd.focus({preventScroll:true});A._focus=false}
+  if(A._focusCode){var ci=$('#f__code');if(ci)ci.focus();A._focusCode=false}
+}
+function updLive(){
+  var el=$('#live');if(!el)return;var c=calc(),t='';
+  if(A.step===1&&c.ltv!=null){t=(proj()?'Loan to cost':'Loan to value')+': <b>'+c.ltv+'%</b> on '+(c.basisLabel)+' of <b>'+usd(c.basis)+'</b>.'+(acq()&&c.down!=null&&c.down>=0?(proj()?' Equity needed: <b>':' Down payment: <b>')+usd(c.down)+'</b>.':'')+(c.cashout!=null&&c.cashout>0?' Cash out: <b>'+usd(c.cashout)+'</b>.':'')}
+  if(A.step===2&&A.use!=='own'&&num(A.rent)!=null){t='Yearly rent: <b>'+usd(num(A.rent)*12)+'</b>.'+(num(A.opex)!=null?' Estimated income after expenses: <b>'+usd(num(A.rent)*12*((A.purpose==='build'||OCCMID[A.occ]==null?100:OCCMID[A.occ])/100)-num(A.opex))+'</b>.':'')}
+  el.style.display=t?'block':'none';el.innerHTML=t;
+}
+/* ---------- numbers ---------- */
+function calc(){
+  var p=A.purpose,c={};
+  if(acq()){c.basis=p==='build'?((num(A.land)==null&&num(A.cbudget)==null)?null:(num(A.land)||0)+(num(A.cbudget)||0)):(p==='rehab'?(num(A.price)==null?null:num(A.price)+(num(A.rbudget)||0)):num(A.price));c.basisLabel=(p==='build'||p==='rehab')?'a project cost':'a price';c.loanAmt=num(A.loan)}
+  else if(p==='rehab'){c.basis=num(A.value)==null?null:num(A.value)+(num(A.rbudget)||0);c.basisLabel='a project cost';c.loanAmt=num(A.newloan)}
+  else if(p==='refi'){c.basis=num(A.value);c.basisLabel='a value';c.loanAmt=num(A.bal)}
+  else if(p==='cash'){c.basis=num(A.value);c.basisLabel='a value';c.loanAmt=num(A.newloan)}
+  if(c.basis&&c.loanAmt!=null)c.ltv=Math.round(c.loanAmt/c.basis*1000)/10;
+  if(acq()&&c.basis!=null&&c.loanAmt!=null)c.down=c.basis-c.loanAmt;
+  if(p==='cash'&&c.loanAmt!=null&&num(A.bal)!=null)c.cashout=c.loanAmt-num(A.bal);
+  return c;
+}
+/* ---------- validate ---------- */
+function validate(){
+  var bad={};
+  fields(A.step).forEach(function(f){
+    var v=(A[f.id]==null?'':String(A[f.id]).trim());
+    if(f.req&&!v&&!isOpt(f))bad[f.id]=f.req;
+    if(f.id==='email'&&v&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))bad.email='Add a valid email.';
+    if(f.id==='phone'&&v){var pd=v.replace(/\D/g,'');if(pd.length===11&&pd.charAt(0)==='1')pd=pd.slice(1);if(pd.length!==10)bad.phone='Add a 10-digit phone number.'}
+  });
+  A._err=bad;return Object.keys(bad).length===0;
+}
+/* ---------- summary ---------- */
+function fmtDate(v){var d=new Date(v+'T00:00:00');return isNaN(d)?v:d.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}
+function closingText(){if(!A.closeDate&&!A.deadline)return '';if(!A.closeDate)return A.deadline;return fmtDate(A.closeDate)+(A.deadline?' ('+A.deadline.toLowerCase()+')':'')}
+function np(v,fmt){return (v==null||v==='')?'<span class="np">Not provided</span>':(fmt?fmt(v):esc(v))}
+function usdS(v){var n=num(v);return n==null?null:usd(n)}
+function row(a,b){return '<tr><td>'+a+'</td><td>'+b+'</td></tr>'}
+function rowO(a,v,fmt){return (v==null||v==='')?'':row(a,fmt?fmt(v):esc(v))}
+function useText(){return {own:'Occupied by the borrower or the borrower\'s business',rent:'Rented to others (investment)',both:'Partly owner-occupied, partly rented'}[A.use]||''}
+function purposeText(){if(A.purpose==='rehab')return A.rtype==='buy'?'Purchase and rehab':'Rehab';return {buy:'Purchase',build:'Construction',refi:'Refinance',cash:'Cash-out refinance'}[A.purpose]||''}
+var NOUN={'Multifamily':'multifamily property','Office':'office property','Retail':'retail property','Industrial or warehouse':'industrial property','Mixed-use':'mixed-use property','Hotel or hospitality':'hotel','Self-storage':'self-storage property','Medical office':'medical office property','Senior living':'senior living community','Small residential rental (1 to 4 units)':'small residential rental','Land':'parcel of land','Other':'property'};
+function ptypeLc(){return NOUN[A.ptype]||'property'}
+function headline(){
+  var u=/^\d+$/.test(A.units||'')?+A.units:null,loc=[A.city,A.state].filter(Boolean).join(', ');
+  var what=(u&&/Multifamily|Mixed|Senior|Small|Self|Hotel/.test(A.ptype||'')?u+'-unit ':'')+ptypeLc();
+  return purposeText()+' of '+(/^[aeiou]/i.test(what)?'an ':'a ')+what+(loc?' in '+loc:'');
+}
+function lede(){
+  var c=calc(),p=A.purpose,la=c.loanAmt!=null?usd(c.loanAmt):null,s='The borrower is seeking ';
+  if(p==='buy')s+=(la?'a '+la+' loan':'a loan')+' to buy a property'+(c.basis?' priced at '+usd(c.basis):'')+(c.ltv!=null?', about '+c.ltv+'% loan to value':'');
+  else if(p==='rehab'&&A.rtype==='buy')s+=(la?'a '+la+' loan':'a loan')+' to buy a property'+(num(A.price)!=null?' priced at '+usd(num(A.price)):'')+' and rehab it'+(c.basis?', with a total project cost of '+usd(c.basis):'')+(c.ltv!=null?', about '+c.ltv+'% loan to cost':'');
+  else if(p==='rehab')s+=(la?'a new '+la+' loan':'a new loan')+' to rehab a property'+(num(A.value)!=null?' valued at about '+usd(num(A.value)):'')+(num(A.rbudget)!=null?', with a rehab budget of '+usd(num(A.rbudget)):'')+(c.ltv!=null?', about '+c.ltv+'% loan to cost':'');
+  else if(p==='build')s+=(la?'a '+la+' loan':'a loan')+' to build a property'+(c.basis?' with a total project cost of '+usd(c.basis):'')+(c.ltv!=null?', about '+c.ltv+'% loan to cost':'');
+  else if(p==='refi')s+='to refinance '+(la?'a '+la+' loan':'an existing loan')+(c.basis?' on a property valued at about '+usd(c.basis):'')+(c.ltv!=null?', about '+c.ltv+'% loan to value':'');
+  else s+=(la?'a new '+la+' loan':'a new loan')+(c.basis?' on a property valued at about '+usd(c.basis):'')+(c.cashout>0?', with about '+usd(c.cashout)+' in cash out':'')+(c.ltv!=null?' ('+c.ltv+'% loan to value)':'');
+  s+='.';
+  if(A.closeDate)s+=' Target closing: '+fmtDate(A.closeDate)+(A.deadline==='Hard deadline'?' (hard deadline)':'')+'.';
+  return s;
+}
+function sumHTML(){
+  var c=calc(),d=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  var p=A.purpose;
+  var s1=['Loan requested',c.loanAmt!=null?short(c.loanAmt):'n/a'],s2=[p==='buy'?'Purchase price':(proj()?'Project cost':'Estimated value'),c.basis?short(c.basis):'n/a'],
+      s3=[proj()?'Loan to cost':'Loan to value',c.ltv!=null?c.ltv+'%':'n/a'],
+      s4=acq()?[proj()?'Equity needed':'Down payment',c.down!=null&&c.down>=0?short(c.down):'n/a']:(p==='cash'?['Cash out',c.cashout!=null&&c.cashout>0?short(c.cashout):'n/a']:['Current balance',num(A.bal)!=null?short(num(A.bal)):'n/a']);
+  var h='<div class="sum"><div class="top"><img src="data:image/png;base64,{{LOGO}}" alt="BluRidge Funding"><div class="d">'+esc(d)+'<div class="ct">'+esc(A.name||'')+(A.role?', '+esc(A.role.toLowerCase()):'')+'<br>'+esc(A.phone||'')+'<br>'+esc(A.email||'')+'</div></div></div>';
+  h+='<div class="lbl">'+esc(purposeText())+' request</div><h1>'+esc(headline())+'</h1><p class="lede">'+esc(lede())+'</p>';
+  h+='<div class="stats">'+[s1,s2,s3,s4].map(function(x){return '<div><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>'}).join('')+'</div>';
+  var tbd=pur()&&A.cstat==='none';
+  var addr=[tbd?'TBD':A.addr,[A.city,A.state].filter(Boolean).join(', ')].filter(Boolean).join(', ');
+  var cs=pur()?({contract:'Under contract',pending:'Pending, offer made or in negotiation',none:'No specific property yet'}[A.cstat]||''):'';
+  var prop=rowO('Name',A.pname)+row('Location',np(addr))+rowO('Purchase status',cs)+row('Type',np(A.ptype))+rowO(/Hotel/.test(A.ptype||'')?'Rooms':'Units',A.units)+rowO('Building size',A.sqft,function(v){return esc(sqftText(v))+' sq ft'})+rowO('Year built',A.purpose==='build'?'':A.year)+row('Use',np(useText()));
+  var req='',rh=function(){return rowO('Rehab scope',A.rnature)+rowO('Area of work',A.rarea==='Something else'?(A.rother||'Something else'):A.rarea)+rowO('Planned rehab start',A.rstart)+rowO('Expected duration',A.rtime)};
+  var eq=row('Equity needed',np(c.down!=null&&c.down>=0?usd(c.down):null));
+  if(p==='build')req+=row('Land cost',np(usdS(A.land)))+row('Construction budget',np(usdS(A.cbudget)))+row('Total project cost',np(c.basis!=null?usd(c.basis):null))+row('Loan amount',np(usdS(A.loan)))+eq+rowO('Planned start',A.cstart)+rowO('Expected duration',A.ctime);
+  else if(p==='buy')req+=row('Purchase price',np(usdS(A.price)))+row('Loan amount',np(usdS(A.loan)))+row('Down payment',np(c.down!=null&&c.down>=0?usd(c.down):null));
+  else if(p==='rehab'&&A.rtype==='buy')req+=row('Purchase price',np(usdS(A.price)))+row('Rehab budget',np(usdS(A.rbudget)))+row('Total project cost',np(c.basis!=null?usd(c.basis):null))+row('Loan amount',np(usdS(A.loan)))+eq+rh();
+  else if(p==='rehab')req+=row('Estimated value (as is)',np(usdS(A.value)))+row('Rehab budget',np(usdS(A.rbudget)))+row('Current balance',np(usdS(A.bal)))+row('New loan amount',np(usdS(A.newloan)))+rh();
+  else{req+=row('Estimated value',np(usdS(A.value)))+row('Current balance',np(usdS(A.bal)));
+    if(p==='cash')req+=row('New loan amount',np(usdS(A.newloan)))+row('Cash out',np(c.cashout!=null&&c.cashout>0?usd(c.cashout):null));}
+  if(isOwn())req+=rowO('Current loan type',A.ltype)+row('Status with current lender',np(A.lstatus))+rowO('Current rate',A.rate)+rowO('Current loan matures',A.mat);
+  req+=row('Target closing',np(closingText()))+rowO('Open applications',A.openapp)+rowO('Open application details',A.openwho);
+  if(proj())req+=rowO('Detailed prospectus',A.prosp?A.prosp+(A.prosp==='Yes'?avail(A.prospreq):''):'');
+  if(A.purpose!=='build'&&!tbd)req+=rowO('Recent appraisal',A.appr?(A.appr==='Yes'?'Yes'+(A.apprage?', '+A.apprage.toLowerCase()+' ago':'')+avail(A.apprshare):A.appr):'');
+  var inc='';
+  if(A.use!=='own'){var r=num(A.rent);inc+=(p==='build'?'':row('Occupancy',np(A.occ?A.occ+(A.occyr==='Yes'?', occupied the last 12 months':(A.occyr==='No'?', under 12 months'+(A.occsince?' (first rented '+fmtDate(A.occsince)+')':''):'')):'')))+row(p==='build'?'Expected monthly rent':'Monthly rent',np(usdS(A.rent)))+row('Yearly rent',np(r!=null?usd(r*12):null))+row('Annual expenses (approx.)',np(usdS(A.opex)))+rowO('Tenants and leases',A.tenants)}
+  if(A.use!=='rent')inc+=rowO('Business at the property',A.biz)+rowO('Years in business',A.bizyrs)+rowO('As-is yearly business revenue',usdS(A.bizrev));
+  var yn=function(v){return v==='Yes'?'Yes':(v==='No'?'No':null)};
+  var bor=rowO('Borrowing entity',A.entity)+row('Borrower credit score',np(A.credit))+row('Net worth (estimate)',np(A.nw))+row('Cash and liquid assets',np(A.liq))+row('Other property owned',np(A.owned))+row('Bankruptcy or foreclosure, 7 yrs',np(yn(A.hist)))+row('Late payments, 2 yrs',np(yn(A.late)))+((A.hist==='Yes'||A.late==='Yes')?rowO('Explanation',A.histd):'');
+  h+='<div class="two"><div><h2>The property</h2><table>'+prop+'</table><h2>Income and use</h2><table>'+inc+'</table></div><div><h2>The request</h2><table>'+req+'</table><h2>The borrower</h2><table>'+bor+'</table></div></div>';
+  if(A.goal||(A.rank&&A.rank.length)||A.notes){h+='<h2>Goal and priorities</h2>';
+    if(A.goal)h+='<p>'+esc(A.goal)+'</p>';
+    if(A.rank&&A.rank.length)h+='<p class="gp"><b>What matters most:</b> '+A.rank.map(function(n,i){return (i+1)+'. '+esc(n)}).join(' &nbsp; ')+'</p>';
+    if(A.notes)h+='<p class="gp"><b>Other notes:</b> '+esc(A.notes)+'</p>'}
+  h+='<div class="foot">Prepared from information the borrower provided. Figures are borrower estimates and have not been verified. This summary is not an application, a commitment to lend, or an offer of terms. BluRidge Funding reviews this request to identify financing options and is not committing capital.</div></div>';
+  return h;
+}
+function gateLabel(){return (A._codeSent||vget(A.email))?'Show my summary':'Send my code'}
+function privacyBlock(){
+  return '<div class="field full"><details class="how"><summary>How we handle your information</summary>'
+   +'<p>You send your request only when you choose to. We confirm your email with a one-time code, then email you a PDF copy. Once you confirm, this browser remembers it, so you do not need another code. Clearing your browser data removes that.</p>'
+   +'<p>The BluRidge Funding partners and team members who review your request can see it. We do not sell it. We use Resend to send email, Slack to tell our team a request came in, and Render to host this tool.</p>'
+   +'<p>We keep your request in this tool for 90 days, then delete it. If we work together, it moves to your loan file, which we keep as the law requires.'+(PRIVACY_URL?' Read our <a href="'+esc(PRIVACY_URL)+'" target="_blank" rel="noopener">privacy policy</a>.':'')+'</p>'
+   +'<p>Questions about your information? Call us at <span style="white-space:nowrap">'+BRAND_PHONE+'</span>.</p></details></div>';
+}
+function codeBlock(){
+  return '<div class="field full" data-f="_code"><label class="lab" for="f__code">Verification code</label><input id="f__code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="'+esc(A._code||'')+'" aria-describedby="codehint"><p class="hint" id="codehint">We emailed a 6-digit code to '+esc(A.email)+'. It expires in 10 minutes. <button class="btn-text" id="resend" type="button" style="min-height:44px;text-decoration:underline">Send a new code</button></p>'+(A._gateErr?'<p class="msg" role="alert">'+esc(A._gateErr)+'</p>':'')+'</div>';
+}
+function post(path,body){
+  return fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {ok:r.ok,status:r.status,j:j}})})
+    .catch(function(){return {ok:false,status:0,j:{}}});
+}
+function gateMsg(r){
+  if(r.status===0)return 'We could not reach the server. Check your connection and try again.';
+  if(r.status===429)return 'Too many tries. Please wait a few minutes and try again.';
+  return (r.j&&r.j.message)||'Something went wrong. Please try again.';
+}
+function sendCode(note){
+  A._busy=true;A._gateErr=note||'';render();
+  post('/code',{kind:'request',email:A.email,website:($('#hp')&&$('#hp').value)||''}).then(function(r){
+    A._busy=false;
+    if(r.ok){A._codeSent=true;A._code='';A._focusCode=true;toast('Code sent')}
+    else{A._gateErr=gateMsg(r);A._codeSent=false}
+    render();
+  });
+}
+function submitRequest(tok){
+  var code=String(A._code||'').replace(/\D/g,'');
+  if(!tok&&code.length!==6){A._gateErr='Enter the 6-digit code from your email.';render();var ci=$('#f__code');if(ci)ci.focus();return}
+  var ans={};Object.keys(A).forEach(function(k){if(k.charAt(0)!=='_'&&k!=='step')ans[k]=A[k]});
+  A._busy=true;A._gateErr='';render();
+  post('/submit',{kind:'request',email:A.email,code:tok?undefined:code,token:tok||undefined,answers:ans,consent:{given:true,text:CONSENT_TEXT,version:CONSENT_VERSION},website:($('#hp')&&$('#hp').value)||''}).then(function(r){
+    A._busy=false;
+    if(r.ok){if(r.j&&r.j.token)vset(A.email,r.j.token);A._emailed=!!(r.j&&r.j.emailed);A._codeSent=false;A._code='';A.step=SUM;A._focus=true;persistNow();render();window.scrollTo({top:0,behavior:'smooth'})}
+    else if(r.j&&r.j.error==='token'){vclear();sendCode('For your security, confirm your email again.')}
+    else{A._gateErr=gateMsg(r);A._focusCode=!tok;render()}
+  });
+}
+function b64u(o){var t=unescape(encodeURIComponent(JSON.stringify(o)));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function pfsLink(){
+  var tbd=pur()&&A.cstat==='none',o={source:'financing-request',name:A.name,email:A.email,phone:A.phone,entity:A.entity};
+  var sp={address:tbd?'':A.addr,city:A.city,state:A.state,propertyType:A.ptype,value:num(isOwn()?A.value:A.price),loanBalance:isOwn()?num(A.bal):null,owned:isOwn()?true:null};
+  Object.keys(sp).forEach(function(k){if(sp[k]==null||sp[k]==='')delete sp[k]});
+  Object.keys(o).forEach(function(k){if(o[k]==null||o[k]==='')delete o[k]});
+  if(Object.keys(sp).length)o.subjectProperty=sp;
+  return '/statement#prefill='+b64u(o);
+}
+function pfsBlock(){
+  var lk=pfsLink(),h='<div class="pfs"><p>'+(A.pfs?'You asked to continue to a personal financial statement. We fill in what you already told us, so you only add what is new.':'Want a more thorough look at your financing options? Complete a personal financial statement. We fill in what you already told us, so you only add what is new.')+'</p>';
+  h+='<a class="btn '+(A.pfs?'btn-primary':'btn-outline')+'" id="pfsgo" href="'+esc(lk)+'" target="_blank" rel="noopener">Continue to the personal financial statement</a>';
+  return h+'</div>';
+}
+function summaryStep(){
+  var sub=A._emailed?'We emailed a PDF copy to '+esc(A.email)+'. Our team is reviewing your request and will contact you to go over initial options.':'Our team is reviewing your request and will contact you to go over initial options. We could not email the PDF, so please save a copy below.';
+  return '<section class="keep"><div style="margin-top:36px"><h2 class="sec" id="stH" tabindex="-1">Your summary is ready.</h2><p class="sub">'+sub+'</p></div>'
+   +'<div class="stagewrap"><div class="paper">'+sumHTML()+'</div></div>'
+   +'<div class="actions"><span></span><button class="btn '+(A.pfs?'btn-outline':'btn-primary')+'" id="print" type="button">Save as PDF</button></div>'+pfsBlock()
+   +'<p class="note"><button class="btn-text" id="clear" type="button" style="min-height:44px;text-decoration:underline">Clear my answers</button></p></section>';
+}
+function facts(){var c=calc();return {closing:closingText(),headline:headline(),loanRequested:c.loanAmt==null?'':c.loanAmt,valueOrPrice:c.basis==null?'':c.basis,ltv:c.ltv==null?'':c.ltv,pfs:!!A.pfs}}
+function plain(){
+  var c=calc(),L=[],tbd=pur()&&A.cstat==='none';
+  L.push('NEW FINANCING REQUEST');L.push('Contact: '+[A.name,A.role].filter(Boolean).join(', ')+' | '+(A.phone||'')+' | '+(A.email||''));L.push('Consent to be contacted: '+(A.consent?'Yes':'No'));if(A.pfs)L.push('Continuing to the personal financial statement: Yes');L.push('');L.push(headline());L.push(lede());L.push('');
+  L.push('PROPERTY');L.push('Location: '+[tbd?'TBD':A.addr,A.city,A.state].filter(Boolean).join(', '));if(pur()&&A.cstat)L.push('Purchase status: '+({contract:'Under contract',pending:'Pending',none:'No specific property yet'}[A.cstat]));L.push('Type: '+(A.ptype||'')+(A.units?', '+A.units+(/Hotel/.test(A.ptype||'')?' rooms':' units'):''));if(A.sqft)L.push('Size: '+sqftText(A.sqft)+' sq ft');if(A.year&&A.purpose!=='build')L.push('Year built: '+A.year);L.push('Use: '+useText());
+  L.push('');L.push('REQUEST');L.push(purposeText());
+  if(A.purpose==='build'){L.push('Land: '+(usdS(A.land)||'')+'  Construction budget: '+(usdS(A.cbudget)||'')+'  Total project cost: '+(c.basis!=null?usd(c.basis):'')+'  Loan: '+(usdS(A.loan)||''));L.push('Planned start: '+(A.cstart||'')+'  Expected duration: '+(A.ctime||''))}
+  else if(A.purpose==='buy'){L.push('Price: '+(usdS(A.price)||'')+'  Loan: '+(usdS(A.loan)||''))}
+  else if(A.purpose==='rehab'){
+    if(A.rtype==='buy')L.push('Price: '+(usdS(A.price)||'')+'  Loan: '+(usdS(A.loan)||''));else L.push('Value (as is): '+(usdS(A.value)||'')+'  Current balance: '+(usdS(A.bal)||'')+'  New loan: '+(usdS(A.newloan)||''));
+    L.push('Rehab budget: '+(usdS(A.rbudget)||'')+'  Total project cost: '+(c.basis!=null?usd(c.basis):''));
+    L.push('Rehab: '+[A.rnature,A.rarea==='Something else'?(A.rother||'Something else'):A.rarea].filter(Boolean).join(', ')+'  Planned start: '+(A.rstart||'')+'  Expected duration: '+(A.rtime||''))}
+  else{L.push('Value: '+(usdS(A.value)||'')+'  Current balance: '+(usdS(A.bal)||''));if(A.purpose==='cash')L.push('New loan: '+(usdS(A.newloan)||''))}
+  if(c.ltv!=null)L.push((proj()?'LTC: ':'LTV: ')+c.ltv+'%');if(closingText())L.push('Closing: '+closingText());if(A.openapp)L.push('Open applications: '+A.openapp+(A.openwho?' ('+A.openwho+')':''));
+  if(isOwn())L.push('Current loan: '+(A.ltype||'')+'  Status with lender: '+(A.lstatus||'')+(A.rate?'  Rate: '+A.rate:'')+(A.mat?'  Matures: '+A.mat:''));
+  if(proj()&&A.prosp)L.push('Detailed prospectus: '+A.prosp+(A.prosp==='Yes'?avail(A.prospreq):''));
+  if(A.appr&&A.purpose!=='build')L.push('Recent appraisal: '+A.appr+(A.apprage?' ('+A.apprage+' ago)':'')+avail(A.apprshare));
+  if(A.goal)L.push('Goal: '+A.goal);if(A.rank&&A.rank.length)L.push('Priorities: '+A.rank.map(function(n,i){return (i+1)+' '+n}).join(', '));if(A.notes)L.push('Notes: '+A.notes);
+  L.push('');L.push('INCOME AND USE');
+  if(A.use!=='own'){L.push((A.purpose==='build'?'':'Occupancy: '+(A.occ||'')+(A.occyr==='Yes'?' (12+ months)':(A.occyr==='No'?' (under 12 months'+(A.occsince?', first rented '+fmtDate(A.occsince):'')+')':''))+'  ')+'Monthly rent: '+(usdS(A.rent)||'')+'  Annual expenses: '+(usdS(A.opex)||''));if(A.tenants)L.push('Tenants: '+A.tenants)}
+  if(A.use!=='rent'&&(A.biz||A.bizyrs||A.bizrev))L.push('Business: '+(A.biz||'')+(A.bizyrs?', '+A.bizyrs:'')+(A.bizrev?', as-is revenue '+(usdS(A.bizrev)||''):''));
+  L.push('');L.push('BORROWER');if(A.entity)L.push('Entity: '+A.entity);
+  L.push('Primary borrower credit: '+(A.credit||'')+'  Net worth: '+(A.nw||'n/a')+'  Liquid: '+(A.liq||'n/a')+'  Other property: '+(A.owned||'n/a'));
+  L.push('Bankruptcy or foreclosure (7 yrs): '+(A.hist||'n/a')+'  Late payments (2 yrs): '+(A.late||'n/a')+(A.histd?' ('+A.histd+')':''));
+  L.push('');L.push('Prepared from borrower-provided estimates. Not verified.');
+  return L.join('\n');
+}
+function printIt(){document.body.classList.add('printing');var done=function(){document.body.classList.remove('printing');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(function(){window.print()},60)}
+
+/* ---------- events ---------- */
+var root=$('#root');
+root.addEventListener('input',function(e){
+  var t=e.target,w=t.closest&&t.closest('[data-f]');if(!w)return;
+  var id=w.getAttribute('data-f');if(t.type==='checkbox')return;A[id]=t.value;if(id==='email'&&A._codeSent){A._codeSent=false;A._code='';render();var ee=$('#f_email');if(ee){ee.focus();try{ee.setSelectionRange(ee.value.length,ee.value.length)}catch(x){}}return}
+  if(w.classList.contains('err')){w.classList.remove('err');var m=$('.msg',w);if(m)m.remove();if(A._err)delete A._err[id]}
+  updLive();persist();
+  if(id==='email'&&A.step===GATE){var nb=$('#next');if(nb&&!A._busy)nb.textContent=gateLabel()}
+});
+root.addEventListener('change',function(e){
+  var t=e.target,w=t.closest&&t.closest('[data-f]');if(!w)return;
+  var id=w.getAttribute('data-f');A[id]=(t.type==='checkbox')?(t.checked?'yes':''):t.value;
+  if(t.type==='checkbox'&&A._err){delete A._err[id];var m=$('.msg',w);if(m)m.remove();w.classList.remove('err')}
+  if(t.type==='radio'||id==='ptype'||id==='openapp'||id==='rarea'){A._err=A._err||{};delete A._err[id];render()}else updLive();persist();
+});
+root.addEventListener('blur',function(e){
+  var t=e.target;if(!t||!t.closest)return;var w=t.closest('[data-f]');if(!w)return;
+  var id=w.getAttribute('data-f'),def=F[A.step]&&F[A.step].filter(function(x){return x.id===id})[0];
+  if(def&&def.t==='money'&&t.value.trim()!==''){var n=num(t.value);if(n!=null){t.value=n.toLocaleString('en-US');A[id]=t.value}}
+  if(def&&def.t==='int'&&t.value.trim()!==''){var n2=num(t.value);if(n2!=null){t.value=String(Math.round(n2));A[id]=t.value}}
+},true);
+root.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-rk')){var nm=b.getAttribute('data-rk'),r=(A.rank||[]).slice(),i=r.indexOf(nm);if(i>-1)r.splice(i,1);else r.push(nm);A.rank=r;$('.rankwrap').innerHTML=rankHTML();var nb=$('.rankwrap [data-rk="'+nm+'"]');if(nb)nb.focus();persist();return}
+  if(b.id==='clearrank'){A.rank=[];$('.rankwrap').innerHTML=rankHTML();persist();return}
+  if(b.id==='next'){if(!validate()){render();var f=$('.field.err input,.field.err select,.field.err textarea,.field.err .choice input');if(f)f.focus();return}A._err={};if(A.step===GATE){if(A._busy)return;if(A._codeSent)submitRequest();else{var tk=vget(A.email);if(tk)submitRequest(tk);else sendCode()}return}A.step++;A._focus=true;persistNow();render();window.scrollTo({top:0,behavior:'smooth'})}
+  else if(b.id==='back'){A._err={};A.step=Math.max(0,A.step-1);A._focus=true;persistNow();render();window.scrollTo({top:0,behavior:'smooth'})}
+  else if(b.id==='resume'){Object.keys(SAVED.a).forEach(function(k){A[k]=SAVED.a[k]});SAVED=null;A._focus=true;render()}
+  else if(b.id==='fresh'){clearAll();render()}
+  else if(b.id==='clear'){if(confirm('Clear everything you entered on this device?')){clearAll();render();window.scrollTo({top:0});toast('Cleared')}}
+  else if(b.id==='print')printIt();
+  else if(b.id==='resend'){if(!A._busy)sendCode()}
+});
+window.__A=A;window.__render=render;
+window.__bluridgeRender=function(ans){Object.keys(A).forEach(function(k){delete A[k]});Object.keys(ans||{}).forEach(function(k){A[k]=ans[k]});A.step=SUM;SAVED=null;render();return {summary:plain(),facts:facts()}};
+render();
+})();
+</script>
+</body>
+</html>

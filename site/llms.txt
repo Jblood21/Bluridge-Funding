@@ -1,0 +1,42 @@
+# BluRidge Funding LLC
+
+> Commercial real estate financing intermediary based in Kaysville, Utah. BluRidge arranges bridge loans and creative commercial financing in most states for business owners, investors, and property owners by connecting them with institutional, portfolio, and private capital. BluRidge is a broker, not a bank or direct lender. Commercial-only; no residential lending.
+
+Key facts:
+- Loan range: $250K to $40M+ ($250,000 to $40 million and up)
+- Bridge rates: typically 7 to 13 percent, 1 to 3 points, 6 to 36 month interest-only terms
+- Loan-to-value: up to 75 percent on bridge, up to 80 percent on multifamily, up to 90 percent with SBA (subject to underwriting)
+- [Recent deals](https://bluridgefunding.com/deals/): closed transactions, including a $1,250,000 construction-company bridge closed in under 3 weeks ahead of SBA funding, and acquisition plus construction funding for a Park City luxury spec home that sold at a substantial profit
+- Interest reserve: generally available on bridge programs; a portion of the loan set aside at closing makes the payments during the term
+- Capital sources: conventional lenders, SBA programs, debt funds, bridge lenders, and private and family office capital
+- Bridge closing speed: most deals close in less than a month; fastest 3 to 5 days on select programs
+- Serves: most states through a coast-to-coast capital network, based on the Wasatch Front in Utah (Salt Lake City, Provo, Ogden, St. George)
+- Contact: 801-706-2802, info@bluridgefunding.com, 375 N Main Suite 201, Kaysville UT 84037
+
+## Guides
+- [How Commercial Financing Works](https://bluridgefunding.com/insights/31-how-commercial-financing-works-guide/): A first-time borrower's guide to conventional, SBA, bridge, and agency financing.
+- [Commercial Bridge Loan Requirements](https://bluridgefunding.com/insights/32-commercial-bridge-loan-requirements/): How to qualify for a bridge loan and what documents are needed.
+- [Commercial Bridge Loan Rates and Costs](https://bluridgefunding.com/insights/18-commercial-bridge-loan-rates-and-costs-explained/): Rates, points, terms, and total cost.
+- [SBA Loans for Commercial Real Estate](https://bluridgefunding.com/insights/28-sba-loans-for-commercial-real-estate/): How SBA 504 and 7(a) loans help owner-occupants.
+- [SBA 504 vs 7(a)](https://bluridgefunding.com/insights/29-sba-504-vs-7a/): Which SBA program fits a building purchase.
+- [How a 1031 Exchange Works](https://bluridgefunding.com/insights/37-how-a-1031-exchange-works/): Rules, the 45 and 180 day deadlines, and qualified intermediaries.
+- [Bridge Loan vs Bank Loan](https://bluridgefunding.com/insights/08-bridge-loan-vs-bank-loan/): When each one fits.
+- [Balloon Payment Coming Due](https://bluridgefunding.com/insights/35-balloon-payment-coming-due/): Options when a commercial balloon matures.
+- [How Much Down Payment for Commercial Property](https://bluridgefunding.com/insights/43-commercial-property-down-payment/)
+- [DSCR Loan Requirements](https://bluridgefunding.com/insights/44-dscr-loan-requirements/)
+- [Commercial Loans for a New LLC](https://bluridgefunding.com/insights/45-commercial-loan-new-llc/)
+- [How Commercial Loan Brokers Get Paid](https://bluridgefunding.com/insights/46-how-commercial-loan-brokers-get-paid/)
+- [Owner-Occupied Commercial Real Estate Loans](https://bluridgefunding.com/insights/47-owner-occupied-commercial-real-estate-loans/)
+- [Cash-Out Refinance on Commercial Property](https://bluridgefunding.com/insights/48-cash-out-refinance-commercial-property/)
+
+## Tools
+- [Deal Brief Builder](https://bluridgefunding.com/deal-brief/): build a one-page commercial deal brief and send it for review
+- [Commercial Loan Calculators](https://bluridgefunding.com/calculators/): Bridge cost, cash to close, maximum loan, DSCR, and 1031 deadline calculators.
+- [Personal Financial Statement Builder](https://bluridgefunding.com/statement): Builds a lender-ready PFS in the browser.
+- [Loan Comparison Chart](https://bluridgefunding.com/loan-comparison/): Bank, SBA, bridge, agency, and DSCR financing side by side.
+- [Glossary](https://bluridgefunding.com/glossary/): Definitions of commercial financing terms.
+
+- [1031 Exchange Deadline Tables 2026-2027](https://bluridgefunding.com/1031-exchange-deadlines/): Computed 45 and 180 day deadlines for every closing date, with weekend and holiday conflicts flagged.
+
+## Resources
+- [Resources and official sources](https://bluridgefunding.com/resources/): Links to SBA, IRS, and Utah DFI references.

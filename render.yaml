@@ -1,0 +1,52 @@
+# Render Blueprint for the BluRidge tools: the financing request and the Personal Financial Statement Builder.
+# One web service (Docker) serves both tools at /request and /statement, plus the admin pages.
+# One Postgres database holds both kinds of record.
+# The marketing site is a separate Render static site (see DEPLOY.md), so a problem here never takes the site down.
+services:
+  - type: web
+    name: bluridge-tools
+    runtime: docker
+    plan: 1c-2g              # 1 CPU, 2 GB. The PDF browser needs room; 0.5c-512mb (512 MB) is too tight.
+    region: oregon
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bluridge-tools-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: MAIL_REPLY_TO
+        sync: false
+      - key: SLACK_WEBHOOK_URL
+        sync: false
+      - key: SCHEDULE_LINK
+        value: https://bluridgefunding.com/schedule/
+      - key: PUBLIC_BASE_URL
+        value: https://bluridgefunding.com
+      - key: NOTIFY_EMAIL
+        value: info@bluridgefunding.com
+      - key: ADMIN_USER
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: RETENTION_DAYS      # Alan chose 90. The service will not start without a value. Counsel should confirm it.
+        value: "90"
+      - key: VERIFY_DAYS
+        value: "30"
+      - key: TRUST_PROXY_HOPS   # 1 = Render alone. Use 2 if Cloudflare's proxy (orange cloud) sits in front of Render
+        value: "1"
+
+databases:
+  - name: bluridge-tools-db
+    plan: 0.1c-256mb
+    region: oregon
+    postgresMajorVersion: "16"
+    diskSizeGB: 1
