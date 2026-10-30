@@ -158,7 +158,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 </style>
 </head>
 <body>
-<header class="hdr"><div class="in"><a href="/" aria-label="BluRidge Funding home"><img src="data:image/png;base64,{{LOGO}}" alt="BluRidge Funding" width="250" height="87"></a><a class="tel" href="tel:8017062802">801-706-2802</a></div></header>
+<header class="hdr"><div class="in"><a href="/" aria-label="BluRidge Funding home"><img src="data:image/png;base64,{{LOGO}}" alt="BluRidge Funding" width="250" height="87"></a><span><a class="tel" href="tel:8017062802">801-706-2802</a> &nbsp; <a class="tel" href="/logout">Sign out</a></span></div></header>
 <main id="app"><div class="container" id="root"></div></main>
 <footer class="band"><div class="in">
   <div><img src="data:image/png;base64,{{LOGO_REV}}" alt="BluRidge Funding" width="210" height="73"><p class="legal">BluRidge Funding helps commercial real estate owners, investors and business borrowers evaluate financing options and present their requests to appropriate capital sources. We use the information you provide to review your request. Nothing here is an application, a commitment to lend, or an offer of terms.</p></div>
@@ -171,8 +171,8 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 'use strict';
 var API='/api';
 var PRIVACY_URL='https://bluridgefunding.com/privacy/';                                  /* address of the privacy policy. Leave blank until it exists. When set, a link appears in the privacy note by the consent box */
-var CONSENT_VERSION='2026-10.3';                     /* change this whenever the consent or privacy words change */
-var CONSENT_TEXT='By checking this box, you agree that BluRidge Funding may contact you at the email and phone number you provided, by phone call or text message (SMS), sometimes using automated technology, about your inquiry and related financing services, including marketing messages. Consent is not a condition of getting financing. Msg & data rates may apply. Reply STOP to opt out.';
+var CONSENT_VERSION='2026-10.4';                     /* change this whenever the consent or privacy words change */
+var CONSENT_TEXT='By checking this box, I authorize BluRidge Funding to contact me about possible loan terms for the financing I am seeking, and about related financing services, at the email and phone number I provided, by phone call or text message (SMS), sometimes using automated technology, including marketing messages. Consent is not a condition of getting financing. Msg & data rates may apply. Reply STOP to opt out.';
 var BRAND_PHONE='801-706-2802';                      /* the number in this page's header and footer */
 /* One confirmed-email pass is shared with the personal financial statement tool, because both tools live at the same address. */
 var VT_KEY='bluridge.pass';
@@ -237,14 +237,14 @@ var F={
 ],
 1:[
  {id:'price',l:'Purchase price',t:'money',show:function(){return pur()},req:'Add the price.'},
- {id:'loan',l:'Loan amount you want',t:'money',show:function(){return acq()},req:'Add the loan amount.',hint:function(){return A.purpose==='rehab'?'Include any rehab costs you want financed.':''}},
+ {id:'loan',l:'Requested loan amount',t:'money',show:function(){return acq()},req:'Add the loan amount.',hint:function(){return A.purpose==='rehab'?'Include any rehab costs you want financed.':''}},
  {id:'land',l:'Land cost or current land value',t:'money',show:function(){return A.purpose==='build'},req:'Add the land cost.',hint:'Enter 0 if the land is already paid for.'},
  {id:'cbudget',l:'Construction budget',t:'money',show:function(){return A.purpose==='build'},req:'Add the construction budget.',hint:'Hard and soft costs.'},
  {id:'cstart',l:'Planned construction start',t:'select',o:CSTART,req:'Choose one.',show:function(){return A.purpose==='build'}},
  {id:'ctime',l:'Expected construction duration',t:'select',o:CTIME,req:'Choose one.',show:function(){return A.purpose==='build'}},
  {id:'value',l:function(){return A.purpose==='rehab'?'Estimated value today, as is':'Estimated value today'},t:'money',show:function(){return isOwn()},req:'Add your estimate.',hint:'Your best estimate is fine.'},
  {id:'bal',l:'Current loan balance',t:'money',show:function(){return isOwn()},hint:'Enter 0 if there is no loan.',req:'Add the balance.'},
- {id:'newloan',l:'New loan amount you want',t:'money',show:function(){return A.purpose==='cash'||(A.purpose==='rehab'&&A.rtype==='own')},req:'Add the loan amount.',hint:function(){return A.purpose==='rehab'?'Include any rehab costs you want financed.':''}},
+ {id:'newloan',l:'Requested new loan amount',t:'money',show:function(){return A.purpose==='cash'||(A.purpose==='rehab'&&A.rtype==='own')},req:'Add the loan amount.',hint:function(){return A.purpose==='rehab'?'Include any rehab costs you want financed.':''}},
  {id:'rbudget',l:'Rehab budget',t:'money',show:function(){return A.purpose==='rehab'},req:'Add the rehab budget.',hint:'Hard and soft costs.'},
  {id:'rnature',l:'What kind of rehab is it?',t:'select',o:RNATURE,req:'Choose one.',show:function(){return A.purpose==='rehab'}},
  {id:'rarea',l:'Where is the work?',t:'select',o:RAREA,req:'Choose one.',show:function(){return A.purpose==='rehab'}},
@@ -300,6 +300,7 @@ var F={
 
 /* ---------- helpers ---------- */
 function $(s,r){return (r||document).querySelector(s)}
+function rk(n){return n==='Something else'&&A.rankOther&&String(A.rankOther).trim()?'Something else: '+String(A.rankOther).trim():n}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function num(v){var n=parseFloat(String(v==null?'':v).replace(/[^0-9.\-]/g,''));return isNaN(n)?null:n}
 function usd(n){return n==null?null:'$'+Math.round(n).toLocaleString('en-US')}
@@ -348,7 +349,9 @@ function fieldHTML(f){
 function rankHTML(){
   var r=A.rank||[],h='<div class="rank" role="group" aria-labelledby="l_rank">';
   RANK.forEach(function(n){var i=r.indexOf(n);h+='<button type="button" class="rk" data-rk="'+esc(n)+'" aria-pressed="'+(i>-1)+'" aria-label="'+esc(n)+(i>-1?', ranked '+(i+1)+'. Tap to remove.':', tap to rank')+'"><span class="dot">'+(i>-1?(i+1):'')+'</span><span>'+esc(n)+'</span><span class="tp">tap to rank</span></button>'});
-  return h+'</div><p style="text-align:center;margin:10px 0 0"><button type="button" class="btn btn-text" id="clearrank" style="text-decoration:underline">Clear ranking</button></p>';
+  h+='</div>';
+  if(r.indexOf('Something else')>-1)h+='<div class="field" data-f="rankOther" style="margin-top:12px"><label for="f_rankOther">Tell us what else matters <span class="opt">(optional)</span></label><input id="f_rankOther" type="text" maxlength="80" value="'+esc(A.rankOther||'')+'" autocomplete="off"></div>';
+  return h+'<p style="text-align:center;margin:10px 0 0"><button type="button" class="btn btn-text" id="clearrank" style="text-decoration:underline">Clear ranking</button></p>';
 }
 var HEAD=[
  ['What do you need, and where?',''],
@@ -364,7 +367,7 @@ function render(){
   if(s===0&&SAVED){h+='<div class="resume"><p>You started a request on '+esc(new Date(SAVED.t).toLocaleDateString('en-US',{month:'long',day:'numeric'}))+'.</p><div><button class="btn btn-primary" id="resume" type="button">Continue where I left off</button><button class="btn btn-outline" id="fresh" type="button">Start over</button></div></div>'}
   if(s<SUM)h+='<div class="prog" role="group" aria-label="Progress"><div class="t"><span>Step '+(s+1)+' of '+STEPS.length+'</span></div><div class="bar" role="progressbar" aria-label="Steps completed" aria-valuemin="1" aria-valuemax="'+STEPS.length+'" aria-valuenow="'+(s+1)+'"><i style="width:'+((s+1)/STEPS.length*100)+'%"></i></div></div>';
   if(s<SUM){
-    h+='<section class="panel"><h2 class="sec" id="stH" tabindex="-1">'+HEAD[s][0]+'</h2>'+(HEAD[s][1]?'<p class="sub">'+HEAD[s][1]+'</p>':'')+'<div class="grid" id="grid">'+fields(s).map(fieldHTML).join('')+(s===GATE?privacyBlock():'')+(s===GATE&&A._codeSent?codeBlock():'')+(s===GATE&&!A._codeSent&&A._gateErr?'<p class="msg" role="alert" style="grid-column:1/-1">'+esc(A._gateErr)+'</p>':'')+(s===GATE?'<div style="position:absolute;left:-9999px" aria-hidden="true"><label>Website<input id="hp" tabindex="-1" autocomplete="off"></label></div>':'')+'</div><div id="live" class="live"></div>';
+    h+='<section class="panel"><h2 class="sec" id="stH" tabindex="-1">'+HEAD[s][0]+'</h2>'+(HEAD[s][1]?'<p class="sub">'+HEAD[s][1]+'</p>':'')+'<div class="grid" id="grid">'+fields(s).map(fieldHTML).join('')+(s===GATE?privacyBlock():'')+(s===GATE&&A._codeSent?codeBlock():'')+(s===GATE&&!A._codeSent&&A._gateErr?'<p class="msg" role="alert" style="grid-column:1/-1">'+esc(A._gateErr)+'</p>'+offlineBlock():'')+(s===GATE?'<div style="position:absolute;left:-9999px" aria-hidden="true"><label>Website<input id="hp" tabindex="-1" autocomplete="off"></label></div>':'')+'</div><div id="live" class="live"></div>';
     h+='<div class="actions">'+(s>0?'<button class="btn btn-text" id="back" type="button">Back</button>':'<span></span>')+'<button class="btn btn-primary" id="next" type="button"'+(A._busy?' disabled':'')+'>'+(A._busy?'One moment...':(s===GATE?gateLabel():'Continue'))+'</button></div><p class="note">We keep your answers on this device for 30 days. <button class="btn-text" id="clear" type="button" style="min-height:44px;text-decoration:underline">Clear my answers</button></p></section>';
   }else{
     h+=summaryStep();
@@ -464,11 +467,12 @@ function sumHTML(){
   h+='<div class="two"><div><h2>The property</h2><table>'+prop+'</table><h2>Income and use</h2><table>'+inc+'</table></div><div><h2>The request</h2><table>'+req+'</table><h2>The borrower</h2><table>'+bor+'</table></div></div>';
   if(A.goal||(A.rank&&A.rank.length)||A.notes){h+='<h2>Goal and priorities</h2>';
     if(A.goal)h+='<p>'+esc(A.goal)+'</p>';
-    if(A.rank&&A.rank.length)h+='<p class="gp"><b>What matters most:</b> '+A.rank.map(function(n,i){return (i+1)+'. '+esc(n)}).join(' &nbsp; ')+'</p>';
+    if(A.rank&&A.rank.length)h+='<p class="gp"><b>What matters most:</b> '+A.rank.map(function(n,i){return (i+1)+'. '+esc(rk(n))}).join(' &nbsp; ')+'</p>';
     if(A.notes)h+='<p class="gp"><b>Other notes:</b> '+esc(A.notes)+'</p>'}
   h+='<div class="foot">Prepared from information the borrower provided. Figures are borrower estimates and have not been verified. This summary is not an application, a commitment to lend, or an offer of terms. BluRidge Funding reviews this request to identify financing options and is not committing capital.</div></div>';
   return h;
 }
+function offlineBlock(){return '<div class="field full"><p class="hint">Email is not available right now. You can still see your summary and save it as a PDF, or call us at '+BRAND_PHONE+'.</p><button type="button" class="btn btn-outline" id="offline">Skip email and get my PDF</button></div>'}
 function gateLabel(){return (A._codeSent||vget(A.email))?'Show my summary':'Send my code'}
 function privacyBlock(){
   return '<div class="field full"><details class="how"><summary>How we handle your information</summary>'
@@ -526,11 +530,22 @@ function pfsBlock(){
   return h+'</div>';
 }
 function summaryStep(){
-  var sub=A._emailed?'We emailed a PDF copy to '+esc(A.email)+'. Our team is reviewing your request and will contact you to go over initial options.':'Our team is reviewing your request and will contact you to go over initial options. We could not email the PDF, so please save a copy below.';
+  var sub=A._emailed?'We emailed a PDF copy to '+esc(A.email)+'. Our team is reviewing your request and will contact you to go over initial options.':(A._offline?'This summary was not sent to BluRidge. Download your PDF below, then email it to us or call '+BRAND_PHONE+', and we will go over your options.':'Our team is reviewing your request and will contact you to go over initial options. We could not email the PDF, so please save a copy below.');
   return '<section class="keep"><div style="margin-top:36px"><h2 class="sec" id="stH" tabindex="-1">Your summary is ready.</h2><p class="sub">'+sub+'</p></div>'
    +'<div class="stagewrap"><div class="paper">'+sumHTML()+'</div></div>'
-   +'<div class="actions"><span></span><button class="btn '+(A.pfs?'btn-outline':'btn-primary')+'" id="print" type="button">Save as PDF</button></div>'+pfsBlock()
+   +'<div class="actions" style="flex-wrap:wrap;justify-content:flex-end"><a class="btn btn-text" href="/">Return to the home page</a><button class="btn btn-outline" id="mailto" type="button">Email this to BluRidge</button><button class="btn '+(A.pfs?'btn-outline':'btn-primary')+'" id="print" type="button"'+(A._pdfBusy?' disabled':'')+'>'+(A._pdfBusy?'One moment...':'Download PDF')+'</button></div>'+(A._pdfErr?'<p class="msg" role="alert">'+esc(A._pdfErr)+'</p>':'')+pfsBlock()
    +'<p class="note"><button class="btn-text" id="clear" type="button" style="min-height:44px;text-decoration:underline">Clear my answers</button></p></section>';
+}
+function emailBody(){return "Here's the details of the financing I'm seeking. Please review and contact me with loan options.\n\n"+plain()}
+function mailBR(){var u='mailto:info@bluridgefunding.com?subject='+encodeURIComponent('Financing request: '+headline())+'&body='+encodeURIComponent(emailBody());window.location.href=u}
+function downloadPdf(){
+  if(A._pdfBusy)return;
+  var ans={};Object.keys(A).forEach(function(k){if(k.charAt(0)!=='_'&&k!=='step')ans[k]=A[k]});
+  A._pdfBusy=true;A._pdfErr='';render();
+  fetch(API+'/request-pdf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answers:ans})})
+    .then(function(r){if(!r.ok)throw new Error('pdf');return r.blob()})
+    .then(function(bl){var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='BluRidge-Financing-Request.pdf';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);A._pdfBusy=false;render()})
+    .catch(function(){A._pdfBusy=false;A._pdfErr='';render();printIt()});
 }
 function facts(){var c=calc();return {closing:closingText(),headline:headline(),loanRequested:c.loanAmt==null?'':c.loanAmt,valueOrPrice:c.basis==null?'':c.basis,ltv:c.ltv==null?'':c.ltv,pfs:!!A.pfs}}
 function plain(){
@@ -549,7 +564,7 @@ function plain(){
   if(isOwn())L.push('Current loan: '+(A.ltype||'')+'  Status with lender: '+(A.lstatus||'')+(A.rate?'  Rate: '+A.rate:'')+(A.mat?'  Matures: '+A.mat:''));
   if(proj()&&A.prosp)L.push('Detailed prospectus: '+A.prosp+(A.prosp==='Yes'?avail(A.prospreq):''));
   if(A.appr&&A.purpose!=='build')L.push('Recent appraisal: '+A.appr+(A.apprage?' ('+A.apprage+' ago)':'')+avail(A.apprshare));
-  if(A.goal)L.push('Goal: '+A.goal);if(A.rank&&A.rank.length)L.push('Priorities: '+A.rank.map(function(n,i){return (i+1)+' '+n}).join(', '));if(A.notes)L.push('Notes: '+A.notes);
+  if(A.goal)L.push('Goal: '+A.goal);if(A.rank&&A.rank.length)L.push('Priorities: '+A.rank.map(function(n,i){return (i+1)+' '+rk(n)}).join(', '));if(A.notes)L.push('Notes: '+A.notes);
   L.push('');L.push('INCOME AND USE');
   if(A.use!=='own'){L.push((A.purpose==='build'?'':'Occupancy: '+(A.occ||'')+(A.occyr==='Yes'?' (12+ months)':(A.occyr==='No'?' (under 12 months'+(A.occsince?', first rented '+fmtDate(A.occsince):'')+')':''))+'  ')+'Monthly rent: '+(usdS(A.rent)||'')+'  Annual expenses: '+(usdS(A.opex)||''));if(A.tenants)L.push('Tenants: '+A.tenants)}
   if(A.use!=='rent'&&(A.biz||A.bizyrs||A.bizrev))L.push('Business: '+(A.biz||'')+(A.bizyrs?', '+A.bizyrs:'')+(A.bizrev?', as-is revenue '+(usdS(A.bizrev)||''):''));
@@ -584,14 +599,16 @@ root.addEventListener('blur',function(e){
 },true);
 root.addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;
-  if(b.hasAttribute('data-rk')){var nm=b.getAttribute('data-rk'),r=(A.rank||[]).slice(),i=r.indexOf(nm);if(i>-1)r.splice(i,1);else r.push(nm);A.rank=r;$('.rankwrap').innerHTML=rankHTML();var nb=$('.rankwrap [data-rk="'+nm+'"]');if(nb)nb.focus();persist();return}
-  if(b.id==='clearrank'){A.rank=[];$('.rankwrap').innerHTML=rankHTML();persist();return}
+  if(b.hasAttribute('data-rk')){var nm=b.getAttribute('data-rk'),r=(A.rank||[]).slice(),i=r.indexOf(nm);if(i>-1)r.splice(i,1);else r.push(nm);A.rank=r;$('.rankwrap').innerHTML=rankHTML();var nb=$('.rankwrap [data-rk="'+nm+'"]');if(nb)nb.focus();if(nm==='Something else'&&i<0){var ro=$('#f_rankOther');if(ro)ro.focus()}persist();return}
+  if(b.id==='clearrank'){A.rank=[];A.rankOther='';$('.rankwrap').innerHTML=rankHTML();persist();return}
   if(b.id==='next'){if(!validate()){render();var f=$('.field.err input,.field.err select,.field.err textarea,.field.err .choice input');if(f)f.focus();return}A._err={};if(A.step===GATE){if(A._busy)return;if(A._codeSent)submitRequest();else{var tk=vget(A.email);if(tk)submitRequest(tk);else sendCode()}return}A.step++;A._focus=true;persistNow();render();window.scrollTo({top:0,behavior:'smooth'})}
   else if(b.id==='back'){A._err={};A.step=Math.max(0,A.step-1);A._focus=true;persistNow();render();window.scrollTo({top:0,behavior:'smooth'})}
   else if(b.id==='resume'){Object.keys(SAVED.a).forEach(function(k){A[k]=SAVED.a[k]});SAVED=null;A._focus=true;render()}
   else if(b.id==='fresh'){clearAll();render()}
   else if(b.id==='clear'){if(confirm('Clear everything you entered on this device?')){clearAll();render();window.scrollTo({top:0});toast('Cleared')}}
-  else if(b.id==='print')printIt();
+  else if(b.id==='print')downloadPdf();
+  else if(b.id==='mailto')mailBR();
+  else if(b.id==='offline'){A._offline=true;A._emailed=false;A._gateErr='';A.step=SUM;A._focus=true;persistNow();render();window.scrollTo({top:0})}
   else if(b.id==='resend'){if(!A._busy)sendCode()}
 });
 window.__A=A;window.__render=render;

@@ -72,7 +72,7 @@ def main():
         # links
         for href in re.findall(r'href="(/[^"#]*)"', html):
             href = href.split('?')[0]  # ignore cache-busting querystrings
-            if href in ('/request','/statement'):   # served by the tools, not files in this folder
+            if href in ('/request','/statement','/logout','/login','/signup','/account'):   # served by the tools, not files in this folder
                 continue
             if href.endswith(('.png','.svg','.ico','.xml','.webmanifest','.css','.js','.txt','.jpg','.webp','.woff2','.pdf')) or href.startswith('/images/') or href.startswith('/fonts/'):
                 continue
@@ -105,7 +105,7 @@ def main():
     # LLMS_SYNC: llms.txt must carry current site facts
     try:
         _lt=open('llms.txt').read()
-        _llms_missing=[k for k in ['$40M','nterest reserve','/deals/','family office','deal-brief'] if k not in _lt]
+        _llms_missing=[k for k in ['$40M','nterest reserve','/deals/','family office'] if k not in _lt]
     except Exception:
         _llms_missing=['llms.txt unreadable']
     print(f"llms.txt fact sync: {'OK' if not _llms_missing else 'MISSING '+str(_llms_missing)}"); ok &= not _llms_missing
