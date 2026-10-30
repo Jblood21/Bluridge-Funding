@@ -89,6 +89,19 @@ Use your own email and cell number.
 8. Go to `/admin`. Both records sit under your email, each labeled by kind. Open one PDF. Check `/admin/audit` shows the submit and the open.
 9. Delete your test records from `/admin` (after checking that your record-keeping rules allow it) and confirm the log shows the delete.
 
+## Accounts
+
+The home page, `/request` and `/statement` need a signed-in account. The rest of the site stays public.
+
+- **Sign-up:** anyone can request an account at `/signup`. Nothing works until a team member approves it. A Slack notice (name only) says someone is waiting.
+- **Approve, turn off, reset, delete:** `/admin/users`. Turning an account off or resetting its password ends its open sessions at once. A reset shows a temporary password once; the person must choose a new one at their next sign-in.
+- **Forgot password:** the person calls, and you reset it from `/admin/users`. Email reset can be added once Resend is working.
+- **Sessions:** a signed cookie that ends when the browser closes (and after 14 days at most). Ten wrong passwords for one email lock it for 15 minutes.
+- **Records:** each request and statement is tied to the account that sent it. `/admin` shows the account email beside each record.
+- **Admin** (`ADMIN_USER` / `ADMIN_PASSWORD`) is separate from these accounts.
+- **Switch it off:** set `REQUIRE_LOGIN` to `false` in Render. The default is on.
+- The public cannot see the home page without signing in, so search engines can no longer read it.
+
 ## Everyday use
 
 - **If a Slack notice fails:** the record is still saved. `/admin` marks that row "Slack notice failed", and `/admin/audit` shows a `team_notice_failed` line. Check `/admin` now and then until you trust the notice.

@@ -72,7 +72,7 @@ def main():
         # links
         for href in re.findall(r'href="(/[^"#]*)"', html):
             href = href.split('?')[0]  # ignore cache-busting querystrings
-            if href in ('/request','/statement'):   # served by the tools, not files in this folder
+            if href in ('/request','/statement','/logout','/login','/signup','/account'):   # served by the tools, not files in this folder
                 continue
             if href.endswith(('.png','.svg','.ico','.xml','.webmanifest','.css','.js','.txt','.jpg','.webp','.woff2','.pdf')) or href.startswith('/images/') or href.startswith('/fonts/'):
                 continue

@@ -35,7 +35,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     NODE_ENV: 'test', SESSION_SECRET: 'x'.repeat(40), RESEND_API_KEY: 're_test', RESEND_API_URL: `http://127.0.0.1:${mock.address().port}/emails`,
     MAIL_FROM: 'BluRidge <statements@mail.bluridgefunding.com>', SLACK_WEBHOOK_URL: `http://127.0.0.1:${mock.address().port}/slack/T000/B000/secret`, MAIL_REPLY_TO: 'alan@example.com',
     PUBLIC_BASE_URL: 'https://tools.example.com', RETENTION_DAYS: '90', SCHEDULE_LINK: 'https://cal.example.com/alan', ADMIN_USER: 'admin', ADMIN_PASSWORD: 'correct horse battery',
-    CHROMIUM_PATH: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium', PORT: '0', IP_LIMIT_PER_HOUR: '500', DEAL_LIMIT_PER_HOUR: '40',
+    CHROMIUM_PATH: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium', PORT: '0', REQUIRE_LOGIN: 'false', IP_LIMIT_PER_HOUR: '500', DEAL_LIMIT_PER_HOUR: '40',
   });
   delete process.env.DATABASE_URL;
   const { connect } = require('../lib/db');

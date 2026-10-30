@@ -14,6 +14,7 @@ const pdf = require('./lib/pdf');
 const { purge } = require('./lib/purge');
 const { adminRouter } = require('./lib/admin');
 const { handleDeal } = require('./lib/deal');
+const { authKit } = require('./lib/auth');
 
 // Two tools share this service. Each page has its own inline script, so each gets its own script hash.
 const PAGES = { '/request': path.join(__dirname, 'public', 'request', 'index.html'), '/statement': path.join(__dirname, 'public', 'statement', 'index.html') };
@@ -119,13 +120,19 @@ function buildApp(db) {
     next();
   });
 
+  // Accounts: the home page, the financing request and the statement builder need a signed-in, approved account.
+  const auth = authKit(db);
+  app.use(auth.attach);
+  app.use(auth.router);
+  const gate = auth.gate;
+
   app.get('/healthz', async (req, res) => {
     try { await db.query('SELECT 1'); res.type('text').send('ok'); } catch { res.status(503).type('text').send('database unavailable'); }
   });
   for (const [route, pg] of Object.entries(pages)) {
     const send = (req, res) => res.set({ 'Content-Security-Policy': pg.csp, 'Cache-Control': 'no-cache' }).type('html').send(pg.html);
-    app.get(route, send);
-    app.get(`${route}/index.html`, send);
+    app.get(route, gate, send);
+    app.get(`${route}/index.html`, gate, send);
   }
   // The site's old tool pages now live in the tools. Permanent redirects keep old links and search results working.
   app.get(/^\/submit-deal(\/(index\.html)?)?$/, (req, res) => res.redirect(301, '/request'));
@@ -134,14 +141,15 @@ function buildApp(db) {
   app.get(/^\/deal-brief(\/(index\.html)?)?$/, (req, res) => res.redirect(301, '/request'));
 
   app.use('/admin', adminRouter(db));
+  app.get(['/', '/index.html'], gate, (req, res, next) => next());   // then the static home page below
 
   // The site's deal form (Deal Brief send).
   const dealLimit = limiter({ windowMs: 60 * 60 * 1000, max: config.dealLimitPerHour, message: 'Too many requests from this connection. Try again in a little while.' });
-  app.post('/api/submit-deal', dealLimit, express.json({ limit: '64kb' }), handleDeal);
+  app.post('/api/submit-deal', gate, dealLimit, express.json({ limit: '64kb' }), handleDeal);
 
   // ---- Step 1: email a one-time code ----
   const codeLimit = limiter({ windowMs: 60 * 60 * 1000, max: config.ipLimitPerHour, message: 'Too many requests from this connection. Try again in a little while.' });
-  app.post('/api/code', codeLimit, express.json({ limit: '4kb' }), async (req, res) => {
+  app.post('/api/code', gate, codeLimit, express.json({ limit: '4kb' }), async (req, res) => {
     const body = req.body || {};
     if (body.website) return res.json({ ok: true });                       // honeypot field: a person never fills it in
     const email = otp.normalize(body.email);
@@ -166,7 +174,7 @@ function buildApp(db) {
 
   // ---- Step 2: confirm the code, make the PDF, store it, send the emails ----
   const submitLimit = limiter({ windowMs: 60 * 60 * 1000, max: config.ipLimitPerHour, message: 'Too many requests from this connection. Try again in a little while.' });
-  app.post('/api/submit', submitLimit, express.json({ limit: '1mb' }), async (req, res) => {
+  app.post('/api/submit', gate, submitLimit, express.json({ limit: '1mb' }), async (req, res) => {
     const b = req.body || {};
     if (b.website) return res.json({ ok: true, emailed: true });          // honeypot
     const kind = b.kind;
@@ -220,9 +228,9 @@ function buildApp(db) {
     try {
       const d = doc.row;
       const ins = await db.query(
-        `INSERT INTO submissions (kind, name, business, email, phone, address, as_of, total_assets, total_liabilities, net_worth, annual_income, consent_text, consent_version, payload, pdf)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING id`,
-        [kind, d.name, d.business, email, d.phone, d.address, d.asOf, d.assets, d.liabilities, d.netWorth, d.income, d.consentText, d.consentVersion, JSON.stringify(doc.payload), pdfBuf]
+        `INSERT INTO submissions (kind, name, business, email, phone, address, as_of, total_assets, total_liabilities, net_worth, annual_income, consent_text, consent_version, payload, pdf, user_id)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING id`,
+        [kind, d.name, d.business, email, d.phone, d.address, d.asOf, d.assets, d.liabilities, d.netWorth, d.income, d.consentText, d.consentVersion, JSON.stringify(doc.payload), pdfBuf, req.user ? req.user.id : null]
       );
       id = ins.rows[0].id;
       await db.query(`INSERT INTO audit_log (actor, action, submission_id, detail) VALUES ('visitor','submitted',$1,$2)`, [id, kind]);
@@ -258,13 +266,13 @@ function buildApp(db) {
   // ---- PDF download. No email and no stored record, so it works even when email is down ----
   const pdfLimit = limiter({ windowMs: 60 * 60 * 1000, max: config.ipLimitPerHour, message: 'Too many requests from this connection. Try again in a little while.' });
   const sendPdf = (res, buf, name) => res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${name}"`, 'Cache-Control': 'no-store' }).send(buf);
-  app.post('/api/request-pdf', pdfLimit, express.json({ limit: '256kb' }), async (req, res) => {
+  app.post('/api/request-pdf', gate, pdfLimit, express.json({ limit: '256kb' }), async (req, res) => {
     const a = cleanAnswers(req.body && req.body.answers);
     if (!PURPOSES.includes(a.purpose)) return res.status(400).json({ error: 'invalid', message: 'Something was missing from your request. Refresh the page and try again.' });
     try { sendPdf(res, (await pdf.renderRequestPdf(a, `http://127.0.0.1:${req.socket.localPort}`)).pdf, 'BluRidge-Financing-Request.pdf'); }
     catch (e) { console.error('pdf failed:', e.message); res.status(500).json({ error: 'pdf', message: `We couldn't create your PDF. Try again in a minute, or ${callUs}.` }); }
   });
-  app.post('/api/statement-pdf', pdfLimit, express.json({ limit: '1mb' }), async (req, res) => {
+  app.post('/api/statement-pdf', gate, pdfLimit, express.json({ limit: '1mb' }), async (req, res) => {
     const html = req.body && req.body.html;
     if (!pdf.validateHtml(html)) return res.status(400).json({ error: 'invalid', message: 'Your statement could not be turned into a PDF. Refresh the page and try again.' });
     try { sendPdf(res, await pdf.renderPdf(html), 'BluRidge-Personal-Financial-Statement.pdf'); }
