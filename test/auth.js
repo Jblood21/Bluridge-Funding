@@ -70,7 +70,7 @@ const mock = http.createServer((req, res) => {
   r = await login('nobody@example.com', 'whatever whatever'); chk('unknown email gets the same refusal', r.status === 401 && /not right/.test(await r.text()));
   r = await f('/admin/users'); chk('user list needs the admin sign-in', r.status === 401);
   r = await f('/admin/users', { headers: { Authorization: basic } }); let ut = await r.text();
-  chk('admin sees the waiting account', r.status === 200 && /Pat Lee/.test(ut) && /Waiting for approval/.test(ut) && /pat@example\.com/.test(ut));
+  chk('admin sees the waiting account', r.status === 200 && /Pat Lee/.test(ut) && />Waiting</.test(ut) && /pat@example\.com/.test(ut));
   const tokenFor = (html, action) => { const m = new RegExp(`action="/admin/users/(\\d+)/${action}"[^>]*><input type="hidden" name="t" value="([0-9a-f]+)"`).exec(html); return m ? { id: m[1], t: m[2] } : null; };
   const adminPost = (id, action, t) => f(`/admin/users/${id}/${action}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Authorization: basic }, body: form({ t }) });
   const ap = tokenFor(ut, 'approve');

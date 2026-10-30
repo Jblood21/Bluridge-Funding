@@ -15,6 +15,7 @@ const { purge } = require('./lib/purge');
 const { adminRouter } = require('./lib/admin');
 const { handleDeal } = require('./lib/deal');
 const { authKit } = require('./lib/auth');
+const { track } = require('./lib/events');
 
 // Two tools share this service. Each page has its own inline script, so each gets its own script hash.
 const PAGES = { '/request': path.join(__dirname, 'public', 'request', 'index.html'), '/statement': path.join(__dirname, 'public', 'statement', 'index.html') };
@@ -130,7 +131,10 @@ function buildApp(db) {
     try { await db.query('SELECT 1'); res.type('text').send('ok'); } catch { res.status(503).type('text').send('database unavailable'); }
   });
   for (const [route, pg] of Object.entries(pages)) {
-    const send = (req, res) => res.set({ 'Content-Security-Policy': pg.csp, 'Cache-Control': 'no-cache' }).type('html').send(pg.html);
+    const send = (req, res) => {
+      if (!req.get('x-br-internal')) track(db, 'open_' + route.slice(1), { userId: req.user ? req.user.id : null });
+      res.set({ 'Content-Security-Policy': pg.csp, 'Cache-Control': 'no-cache' }).type('html').send(pg.html);
+    };
     app.get(route, gate, send);
     app.get(`${route}/index.html`, gate, send);
   }
@@ -141,7 +145,7 @@ function buildApp(db) {
   app.get(/^\/deal-brief(\/(index\.html)?)?$/, (req, res) => res.redirect(301, '/request'));
 
   app.use('/admin', adminRouter(db));
-  app.get(['/', '/index.html'], gate, (req, res, next) => next());   // then the static home page below
+  app.get(['/', '/index.html'], gate, (req, res, next) => { track(db, 'open_home', { userId: req.user ? req.user.id : null }); next(); });   // then the static home page below
 
   // The site's deal form (Deal Brief send).
   const dealLimit = limiter({ windowMs: 60 * 60 * 1000, max: config.dealLimitPerHour, message: 'Too many requests from this connection. Try again in a little while.' });
@@ -165,6 +169,7 @@ function buildApp(db) {
       }
       const m = mail.codeEmail(r.code, kind);
       await mail.send({ to: email, subject: m.subject, text: m.text });
+      track(db, 'code_sent', { userId: req.user ? req.user.id : null, detail: kind });
       res.json({ ok: true });
     } catch (e) {
       console.error('code email failed:', e.message);
@@ -260,6 +265,7 @@ function buildApp(db) {
       await slack.warnEmailFailed({ id, kind, contact }).catch((e) => console.error('email warning failed:', e.message));
       await db.query(`INSERT INTO audit_log (actor, action, submission_id) VALUES ('system','client_email_failed',$1)`, [id]).catch(() => {});
     }
+    track(db, 'submitted', { userId: req.user ? req.user.id : null, detail: kind });
     res.json(hasToken ? { ok: true, emailed } : { ok: true, emailed, token: token.issue(email) });
   });
 
@@ -269,13 +275,13 @@ function buildApp(db) {
   app.post('/api/request-pdf', gate, pdfLimit, express.json({ limit: '256kb' }), async (req, res) => {
     const a = cleanAnswers(req.body && req.body.answers);
     if (!PURPOSES.includes(a.purpose)) return res.status(400).json({ error: 'invalid', message: 'Something was missing from your request. Refresh the page and try again.' });
-    try { sendPdf(res, (await pdf.renderRequestPdf(a, `http://127.0.0.1:${req.socket.localPort}`)).pdf, 'BluRidge-Financing-Request.pdf'); }
+    try { sendPdf(res, (await pdf.renderRequestPdf(a, `http://127.0.0.1:${req.socket.localPort}`)).pdf, 'BluRidge-Financing-Request.pdf'); track(db, 'pdf_download', { userId: req.user ? req.user.id : null, detail: 'request' }); }
     catch (e) { console.error('pdf failed:', e.message); res.status(500).json({ error: 'pdf', message: `We couldn't create your PDF. Try again in a minute, or ${callUs}.` }); }
   });
   app.post('/api/statement-pdf', gate, pdfLimit, express.json({ limit: '1mb' }), async (req, res) => {
     const html = req.body && req.body.html;
     if (!pdf.validateHtml(html)) return res.status(400).json({ error: 'invalid', message: 'Your statement could not be turned into a PDF. Refresh the page and try again.' });
-    try { sendPdf(res, await pdf.renderPdf(html), 'BluRidge-Personal-Financial-Statement.pdf'); }
+    try { sendPdf(res, await pdf.renderPdf(html), 'BluRidge-Personal-Financial-Statement.pdf'); track(db, 'pdf_download', { userId: req.user ? req.user.id : null, detail: 'statement' }); }
     catch (e) { console.error('pdf failed:', e.message); res.status(500).json({ error: 'pdf', message: `We couldn't create your PDF. Try again in a minute, or ${callUs}.` }); }
   });
 
