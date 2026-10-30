@@ -200,7 +200,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   // ---- admin
   const adm = (p, o = {}) => fetch(base + p, Object.assign({ headers: { Authorization: basic }, redirect: 'manual' }, o));
   r = await fetch(base + '/admin', { headers: { Authorization: 'Basic ' + Buffer.from('admin:wrong').toString('base64') } }); chk('wrong password refused', r.status === 401);
-  r = await adm('/admin'); let t = await r.text();
+  r = await adm('/admin/records'); let t = await r.text();
   chk('admin list works, no-store, noindex', r.status === 200 && /jordan@example.com/.test(t) && r.headers.get('cache-control') === 'no-store' && /noindex/.test(r.headers.get('x-robots-tag')));
   chk('admin list shows no dollar detail and no property detail', !/\$|960,000|Home|Rental/.test(t));
   r = await adm(`/admin/${s0.id}/pdf`); const b = Buffer.from(await r.arrayBuffer());
@@ -369,8 +369,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   // --- admin: both kinds under one email
   const adm2 = (p2) => fetch(base + p2, { headers: { Authorization: basic, 'X-Forwarded-For': '10.1.2.3' }, redirect: 'manual' });
-  let ar = await adm2('/admin'); let at = await ar.text();
-  chk('admin groups both kinds under one email', (at.match(/<h2>jordan@example\.com<\/h2>/g) || []).length === 1 && /Financing request/.test(at) && /Personal financial statement/.test(at));
+  let ar = await adm2('/admin/records'); let at = await ar.text();
+  chk('admin lists both kinds for one email', (at.match(/jordan@example\.com/g) || []).length >= 2 && /Financing request/.test(at) && /Personal financial statement/.test(at));
   chk('admin list shows only name, phone, kind and date for requests', !/Provo|\$|3,000,000|720|Hotel/.test(at));
   ar = await adm2(`/admin/${R0.id}/pdf`);
   chk('admin opens the request PDF behind sign-in with no-store, and the open is logged', ar.status === 200 && ar.headers.get('cache-control') === 'no-store' && /BluRidge-Financing-Request/.test(ar.headers.get('content-disposition')) && (await db.query(`SELECT count(*)::int n FROM audit_log WHERE action='open_pdf' AND submission_id=$1`, [R0.id])).rows[0].n === 1);
@@ -403,7 +403,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   r = await post('/api/submit', rq({ email: 'sld@b.co', code: codeFrom(mails[0]), answers: ans({ name: '<!channel> Pat & Co' }) }));
   slackMode = 'ok';
   chk('Slack down: request kept, borrower emailed, flagged', r.s === 200 && r.j.emailed === true && (await db.query(`SELECT notice_ok FROM submissions WHERE email='sld@b.co'`)).rows[0].notice_ok === false);
-  chk('admin shows the failed notice', /Slack notice failed/.test(await (await adm2('/admin')).text()));
+  chk('admin shows the failed notice', /Slack notice failed/.test(await (await adm2('/admin/records')).text()));
   // --- mail down for the borrower copy: request kept, team warned with name and phone only
   mails.length = 0; await post('/api/code', { kind: 'request', email: 'mld@b.co' }); const mc = codeFrom(mails[0]); slackPosts.length = 0; mailMode = 'fail';
   r = await post('/api/submit', rq({ email: 'mld@b.co', code: mc, answers: ans({ name: 'Mo Dee' }) }));

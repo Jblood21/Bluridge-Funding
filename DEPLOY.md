@@ -102,6 +102,17 @@ The home page, `/request` and `/statement` need a signed-in account. The rest of
 - **Switch it off:** set `REQUIRE_LOGIN` to `false` in Render. The default is on.
 - The public cannot see the home page without signing in, so search engines can no longer read it.
 
+## The admin area (`/admin`)
+
+Sign in with `ADMIN_USER` and `ADMIN_PASSWORD`. Tabs:
+
+- **Dashboard:** what needs attention (waiting accounts, failed Slack notices or borrower emails, email or Slack failing), requests and statements sent, loan volume, average loan and LTV, sign-ins and new accounts, charts by day (7, 30 or 90 days), the path from opening a tool to sending, and breakdowns by request type, property type, state, use, credit and net worth. It also lists the most active accounts.
+- **Records:** every request and statement with search (name, email, phone), kind, date and account filters, paging, a CSV download (contact details and dates only), the PDF, and delete.
+- **Users:** approve, turn off or on, reset a password, sign out everywhere, delete, add an account yourself, search and filter. Each user has a page with their sign-ins, records sent and recent activity.
+- **Activity:** what people did on the site (sign-ins, tool opens, codes, PDF downloads, sends). It holds no answers or amounts. Kept as long as the access log.
+- **Access log:** who opened, exported or deleted what in the admin area.
+- **System:** whether email and Slack are set up and when each last worked, your retention setting, a button to send a test email, a test Slack notice, and to run the automatic delete now, plus data sizes and server health. Use the test buttons after you change a setting in Render.
+
 ## Everyday use
 
 - **If a Slack notice fails:** the record is still saved. `/admin` marks that row "Slack notice failed", and `/admin/audit` shows a `team_notice_failed` line. Check `/admin` now and then until you trust the notice.
