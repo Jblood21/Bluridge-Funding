@@ -8,6 +8,7 @@ const { connect } = require('./lib/db');
 const { limiter } = require('./lib/limiter');
 const otp = require('./lib/otp');
 const mail = require('./lib/mail');
+const turnstile = require('./lib/turnstile');
 const slack = require('./lib/slack');
 const token = require('./lib/token');
 const pdf = require('./lib/pdf');
@@ -19,7 +20,7 @@ const { handleDeal } = require('./lib/deal');
 const PAGES = { '/request': path.join(__dirname, 'public', 'request', 'index.html'), '/statement': path.join(__dirname, 'public', 'statement', 'index.html') };
 const SITE_DIR = path.join(__dirname, 'site');
 // The marketing site's page policy (it was the site's _headers file). Koalendar books calls.
-const SITE_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://koalendar.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src https://koalendar.com https://app.koalendar.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests";
+const SITE_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://koalendar.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src https://koalendar.com https://app.koalendar.com https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests";
 const KINDS = ['statement', 'request'];
 const PURPOSES = ['buy', 'build', 'rehab', 'refi', 'cash'];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -100,7 +101,7 @@ function buildApp(db) {
     const inline = [...html.toString('utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
     const hashes = inline.map((x) => `'sha256-${crypto.createHash('sha256').update(x, 'utf8').digest('base64')}'`).join(' ');
     const csp = [
-      "default-src 'none'", `script-src ${hashes}`, "style-src 'unsafe-inline'", "img-src 'self' data:", "font-src 'self' data:",
+      "default-src 'none'", `script-src ${hashes} https://challenges.cloudflare.com`, "frame-src https://challenges.cloudflare.com", "style-src 'unsafe-inline'", "img-src 'self' data:", "font-src 'self' data:",
       "connect-src 'self'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'", "object-src 'none'",
     ].join('; ');
     pages[route] = { html, csp };
@@ -142,6 +143,7 @@ function buildApp(db) {
   app.post('/api/code', codeLimit, express.json({ limit: '4kb' }), async (req, res) => {
     const body = req.body || {};
     if (body.website) return res.json({ ok: true });                       // honeypot field: a person never fills it in
+    if (!(await turnstile.verify(body._turnstile, req.ip))) return res.status(400).json(turnstile.FAIL);   // is a person sending this?
     const email = otp.normalize(body.email);
     const kind = KINDS.includes(body.kind) ? body.kind : 'statement';
     if (!EMAIL_RE.test(email) || email.length > 120) return res.status(400).json({ error: 'invalid', message: 'Enter the email where your copy should go, like jordan@example.com' });

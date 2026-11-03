@@ -75,6 +75,23 @@
 <script>
 var TURNSTILE_SITE_KEY=''; // paste your Cloudflare Turnstile site key here to activate bot checks; leave empty for none
 var _pageLoadedAt=Date.now();
+var TS_KEY='0x4AAAAAAFyTWmomA3Py0j00';
+/* Cloudflare Turnstile: returns a one-use token, or '' if the check could not run. The server decides what to do with an empty token. */
+function getTs(){
+  return new Promise(function(resolve){
+    var done=false,box=null,id=null,tries=0;
+    function fin(t){if(done)return;done=true;try{if(window.turnstile&&id!=null)window.turnstile.remove(id)}catch(e){}if(box&&box.parentNode)box.parentNode.removeChild(box);resolve(t||'')}
+    (function go(){
+      if(done)return;
+      if(!window.turnstile){if(++tries>50)return fin('');return setTimeout(go,100)}
+      box=document.createElement('div');box.setAttribute('style','position:fixed;left:50%;top:35%;transform:translateX(-50%);z-index:99999');
+      document.body.appendChild(box);
+      try{id=window.turnstile.render(box,{sitekey:TS_KEY,appearance:'interaction-only',callback:function(t){fin(t)},'error-callback':function(){fin('')},'timeout-callback':function(){fin('')}})}catch(e){fin('')}
+      setTimeout(function(){fin('')},60000);
+    })();
+  });
+}
+
 if(TURNSTILE_SITE_KEY){
   var ts=document.createElement('script'); ts.src='https://challenges.cloudflare.com/turnstile/v0/api.js'; ts.async=true; document.head.appendChild(ts);
   document.addEventListener('DOMContentLoaded',function(){
@@ -84,6 +101,7 @@ if(TURNSTILE_SITE_KEY){
   });
 }
 </script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
 <body>
 <header>
@@ -393,7 +411,7 @@ if((a.getAttribute('href')||'')==='/schedule/')brTrack('schedule_click');
     err.style.display='none';
     var d=collect(); d.name=name; d.email=email; d.phone=phone; var pvS=(window.dbPrio&&dbPrio.value())||''; if(pvS) d.borrower_priorities=pvS;
     d._elapsed=Math.round((Date.now()-_pageLoadedAt)/1000);
-    if(TURNSTILE_SITE_KEY && window.turnstile){ d._turnstile=(document.querySelector('[name="cf-turnstile-response"]')||{}).value||''; } d._subject='Deal brief from '+name;
+    d._subject='Deal brief from '+name;
     function done(){ document.getElementById('sendPanel').style.display='none'; document.getElementById('sentMsg').style.display='block'; if(window.brTrack)brTrack('brief_sent'); }
     if(!ENDPOINT){
       var body=Object.keys(d).filter(function(k){return k.charAt(0)!=='_'&&d[k];}).map(function(k){return k.replace(/_/g,' ')+': '+d[k];}).join('%0D%0A');
@@ -401,7 +419,7 @@ if((a.getAttribute('href')||'')==='/schedule/')brTrack('schedule_click');
       var sm=document.getElementById('sentMsg'); if(sm){ sm.textContent='One step left: your email app just opened with the brief filled in. Press send and we will take it from there. If nothing opened, call 801-706-2802 or email '+FALLBACK_EMAIL+'.'; }
       done(); return;
     }
-    fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)}).then(function(r){ if(r.ok) done(); else { err.textContent='Something went wrong. Please email '+FALLBACK_EMAIL+'.'; err.style.display='block'; } }).catch(function(){ err.textContent='Something went wrong. Please email '+FALLBACK_EMAIL+'.'; err.style.display='block'; });
+    getTs().then(function(tk){ d._turnstile=tk; return fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)}); }).then(function(r){ if(r.ok) done(); else { err.textContent='Something went wrong. Please email '+FALLBACK_EMAIL+'.'; err.style.display='block'; } }).catch(function(){ err.textContent='Something went wrong. Please email '+FALLBACK_EMAIL+'.'; err.style.display='block'; });
   });
 })();
 </script>

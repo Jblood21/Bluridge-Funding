@@ -156,6 +156,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   .sum,.sum *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
 <body>
 <header class="hdr"><div class="in"><a href="/" aria-label="BluRidge Funding home"><img src="data:image/png;base64,{{LOGO}}" alt="BluRidge Funding" width="250" height="87"></a><a class="tel" href="tel:8017062802">801-706-2802</a></div></header>
@@ -495,9 +496,25 @@ function gateMsg(r){
   if(r.status===429)return 'Too many tries. Please wait a few minutes and try again.';
   return (r.j&&r.j.message)||'Something went wrong. Please try again.';
 }
+var TS_KEY='0x4AAAAAAFyTWmomA3Py0j00';
+/* Cloudflare Turnstile: returns a one-use token, or '' if the check could not run. The server decides what to do with an empty token. */
+function getTs(){
+  return new Promise(function(resolve){
+    var done=false,box=null,id=null,tries=0;
+    function fin(t){if(done)return;done=true;try{if(window.turnstile&&id!=null)window.turnstile.remove(id)}catch(e){}if(box&&box.parentNode)box.parentNode.removeChild(box);resolve(t||'')}
+    (function go(){
+      if(done)return;
+      if(!window.turnstile){if(++tries>50)return fin('');return setTimeout(go,100)}
+      box=document.createElement('div');box.setAttribute('style','position:fixed;left:50%;top:35%;transform:translateX(-50%);z-index:99999');
+      document.body.appendChild(box);
+      try{id=window.turnstile.render(box,{sitekey:TS_KEY,appearance:'interaction-only',callback:function(t){fin(t)},'error-callback':function(){fin('')},'timeout-callback':function(){fin('')}})}catch(e){fin('')}
+      setTimeout(function(){fin('')},60000);
+    })();
+  });
+}
 function sendCode(note){
   A._busy=true;A._gateErr=note||'';render();
-  post('/code',{kind:'request',email:A.email,website:($('#hp')&&$('#hp').value)||''}).then(function(r){
+  getTs().then(function(tk){return post('/code',{kind:'request',email:A.email,website:($('#hp')&&$('#hp').value)||'',_turnstile:tk})}).then(function(r){
     A._busy=false;
     if(r.ok){A._codeSent=true;A._code='';A._focusCode=true;toast('Code sent')}
     else{A._gateErr=gateMsg(r);A._codeSent=false}

@@ -14,6 +14,7 @@ let slackMode = 'ok';
 const mock = http.createServer((req, res) => {
   let b = ''; req.on('data', (c) => (b += c));
   req.on('end', () => {
+    if (req.url.startsWith('/turnstile')) { const q = new URLSearchParams(b); res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ success: q.get('secret') === 'ts-secret' && q.get('response') === 'good-token' })); }
     if (req.url.startsWith('/slack')) {
       if (slackMode === 'fail') { res.writeHead(500); return res.end('no'); }
       slackPosts.push(JSON.parse(b)); res.writeHead(200); return res.end('ok');
@@ -66,6 +67,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const { chromium } = require('playwright-core');
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--no-sandbox'] });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const tsStub = (route) => route.fulfill({ contentType: 'application/javascript', body: "window.turnstile={render:function(el,o){setTimeout(function(){o.callback('stub-token')},10);return 'w1'},remove:function(){}};" });
+  await ctx.route('https://challenges.cloudflare.com/**', tsStub);
   const page = await ctx.newPage();
   const errs = []; const cspHits = [];
   page.on('pageerror', (e) => errs.push(String(e)));
@@ -295,6 +298,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const codeFrom = (m) => m.text.match(/\b(\d{6})\b/)[1];
   const lastCodeMail = () => [...mails].reverse().find((m) => /confirmation code/i.test(m.subject));
   const rctx = await browser.newContext({ viewport: { width: 1200, height: 900 } });
+  await rctx.route('https://challenges.cloudflare.com/**', tsStub);
   const rp = await rctx.newPage();
   const rerrs = [], rcsp = [];
   rp.on('pageerror', (e) => rerrs.push(String(e)));
@@ -461,10 +465,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   // --- retention setting
   const { spawnSync } = require('child_process');
-  const prod = (extra) => spawnSync('node', ['-e', "require('./lib/config').validate();console.log('STARTED')"], { cwd: path.join(__dirname, '..'), env: Object.assign({ PATH: process.env.PATH, NODE_ENV: 'production', DATABASE_URL: 'postgres://x', SESSION_SECRET: 'x'.repeat(40), RESEND_API_KEY: 'k', MAIL_FROM: 'a@b.co', SLACK_WEBHOOK_URL: 'https://hooks.slack.com/services/T/B/x', PUBLIC_BASE_URL: 'https://t.example.com', ADMIN_USER: 'a', ADMIN_PASSWORD: 'p'.repeat(14) }, extra), encoding: 'utf8' });
+  const prod = (extra) => spawnSync('node', ['-e', "require('./lib/config').validate();console.log('STARTED')"], { cwd: path.join(__dirname, '..'), env: Object.assign({ PATH: process.env.PATH, NODE_ENV: 'production', DATABASE_URL: 'postgres://x', SESSION_SECRET: 'x'.repeat(40), TURNSTILE_SECRET_KEY: 'ts', RESEND_API_KEY: 'k', MAIL_FROM: 'a@b.co', SLACK_WEBHOOK_URL: 'https://hooks.slack.com/services/T/B/x', PUBLIC_BASE_URL: 'https://t.example.com', ADMIN_USER: 'a', ADMIN_PASSWORD: 'p'.repeat(14) }, extra), encoding: 'utf8' });
   let pr1 = prod({}); chk('production will not start without RETENTION_DAYS', pr1.status === 1 && /RETENTION_DAYS/.test(pr1.stderr));
   pr1 = prod({ RETENTION_DAYS: 'abc' }); chk('production refuses a retention value that is not a whole number', pr1.status === 1 && /RETENTION_DAYS/.test(pr1.stderr));
   pr1 = prod({ RETENTION_DAYS: '0' }); chk('production refuses zero days', pr1.status === 1);
+  { const pt = prod({ RETENTION_DAYS: '90', TURNSTILE_SECRET_KEY: '' }); chk('production refuses to start without the human-check secret', pt.status !== 0 && /TURNSTILE_SECRET_KEY/.test(pt.stderr)); }
   pr1 = prod({ RETENTION_DAYS: '90' }); chk('production starts with a chosen number', pr1.status === 0 && /STARTED/.test(pr1.stdout));
   pr1 = prod({ RETENTION_DAYS: '90', SCHEDULE_LINK: 'http://insecure' }); chk('schedule link must be https', pr1.status === 1 && /SCHEDULE_LINK/.test(pr1.stderr));
   // a request ages out only after the period
@@ -628,8 +633,26 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   r = await fetch(base + '/api/submit-deal', { method: 'GET' }); chk('deal form: GET is not allowed', r.status === 404);
   r = await fetch(base + '/api/submit-deal', { method: 'POST', headers: same, body: '[1,2]' }); chk('deal form: array body refused', r.status === 400);
 
+  // "are you human" check (Cloudflare Turnstile): on only for these checks
+  { const config = require('../lib/config');
+    config.turnstileSecret = 'ts-secret'; config.turnstileVerifyUrl = `http://127.0.0.1:${mock.address().port}/turnstile`;
+    mails.length = 0;
+    let t = await post('/api/code', { email: 'human1@b.co', kind: 'request' });
+    chk('turnstile: code refused with no token, no email sent', t.s === 400 && t.j.error === 'human' && mails.length === 0);
+    t = await post('/api/code', { email: 'human1@b.co', kind: 'request', _turnstile: 'bad-token' });
+    chk('turnstile: code refused with a bad token', t.s === 400 && t.j.error === 'human' && mails.length === 0);
+    t = await post('/api/code', { email: 'human1@b.co', kind: 'request', _turnstile: 'good-token' });
+    chk('turnstile: code sent with a good token', t.s === 200 && mails.length === 1 && /<html/i.test(mails[0].html || ''));
+    r = await deal({ _turnstile: '' }); chk('turnstile: deal form refused with no token', r.status === 400 && mails.length === 1);
+    r = await deal({ _turnstile: 'good-token' }); const tj = await r.json().catch(() => ({})); chk('turnstile: deal form sent with a good token', r.status === 200 && tj.ok === true && mails.length === 2 && !/turnstile/i.test(mails[1].text));
+    config.turnstileVerifyUrl = 'http://127.0.0.1:1/unreachable';
+    t = await post('/api/code', { email: 'human2@b.co', kind: 'request', _turnstile: 'good-token' });
+    chk('turnstile: if Cloudflare cannot be reached, nothing is sent', t.s === 400 && mails.length === 2);
+    config.turnstileSecret = ''; }
+
   // the pages in a real browser: no script errors or policy blocks
   const sctx = await browser.newContext({ viewport: { width: 1200, height: 900 } });
+  await sctx.route('https://challenges.cloudflare.com/**', tsStub);
   const sitep = await sctx.newPage(); const serrs = [];
   sitep.on('pageerror', (e) => serrs.push(String(e)));
   sitep.on('console', (m) => { const t = m.text(); if (/Content Security Policy|Refused to/i.test(t)) serrs.push(t); });

@@ -188,6 +188,7 @@ dialog .actions .primary{margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the form</a>
@@ -774,12 +775,28 @@ var VT_KEY='bluridge.pass';   /* shared with the financing request tool, which l
 function vget(email){ try{ var o=JSON.parse(localStorage.getItem(VT_KEY)||'null'); if(o&&o.e===String(email).trim().toLowerCase()&&o.t&&o.x>Date.now()) return o.t; }catch(e){} return ''; }
 function vset(email,tok){ try{ var m=/^v1\.(\d+)\./.exec(tok||''); localStorage.setItem(VT_KEY,JSON.stringify({e:String(email).trim().toLowerCase(),t:tok,x:m?Number(m[1])*1000:Date.now()+86400000})); }catch(e){} }
 function vclear(){ try{ localStorage.removeItem(VT_KEY); }catch(e){} }
+var TS_KEY='0x4AAAAAAFyTWmomA3Py0j00';
+/* Cloudflare Turnstile: returns a one-use token, or '' if the check could not run. The server decides what to do with an empty token. */
+function getTs(){
+  return new Promise(function(resolve){
+    var done=false,box=null,id=null,tries=0;
+    function fin(t){if(done)return;done=true;try{if(window.turnstile&&id!=null)window.turnstile.remove(id)}catch(e){}if(box&&box.parentNode)box.parentNode.removeChild(box);resolve(t||'')}
+    (function go(){
+      if(done)return;
+      if(!window.turnstile){if(++tries>50)return fin('');return setTimeout(go,100)}
+      box=document.createElement('div');box.setAttribute('style','position:fixed;left:50%;top:35%;transform:translateX(-50%);z-index:99999');
+      document.body.appendChild(box);
+      try{id=window.turnstile.render(box,{sitekey:TS_KEY,appearance:'interaction-only',callback:function(t){fin(t)},'error-callback':function(){fin('')},'timeout-callback':function(){fin('')}})}catch(e){fin('')}
+      setTimeout(function(){fin('')},60000);
+    })();
+  });
+}
 function requestCode(isResend,note){
   if(!checkReady()) return;
   var st=$('#sstat'), btn=$('#shareBtn'), rb=$('#resendBtn'), email=txt('email');
   if(!isResend && !note){ var tk=vget(email); if(tk){ doSend('',tk); return; } }
   if(btn) btn.disabled=true; if(rb) rb.disabled=true; if(st) st.textContent='Sending your code.';
-  api(CODE_ENDPOINT,{kind:'statement',email:email}).then(function(r){
+  getTs().then(function(tk){return api(CODE_ENDPOINT,{kind:'statement',email:email,_turnstile:tk})}).then(function(r){
     if(r.ok){
       $('#codeBox').hidden=false; $('#codeLbl').textContent='Enter the 6-digit code we emailed to '+email;
       if(st) st.textContent=(note?note+' ':'')+'We emailed a 6-digit code to '+email+'. It expires in 10 minutes. Check your spam folder if you don\'t see it.';
