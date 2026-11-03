@@ -254,9 +254,11 @@ var F={
  {id:'prosp',l:'Do you have a detailed project prospectus?',t:'radio',full:1,c:'c3',o:[['Yes','Yes'],['In progress','In progress'],['No','No']],opt:1,show:function(){return proj()}},
  {id:'prospreq',l:'Can you provide it for review on request?',t:'radio',full:1,c:'c2',o:YN,opt:1,show:function(){return proj()&&A.prosp==='Yes'}},
  {id:'ltype',l:'Current loan type',t:'select',o:LOANTYPES,opt:1,show:function(){return isOwn()}},
- {id:'lstatus',l:'Status with your current lender',t:'select',o:LSTATUS,req:'Choose one.',show:function(){return isOwn()}},
- {id:'rate',l:'Current interest rate',t:'select',o:RATES,opt:1,show:function(){return isOwn()}},
- {id:'mat',l:'Current loan matures',t:'select',o:MATS,opt:1,show:function(){return isOwn()}},
+ {id:'lprior',l:'Was the property purchased, or a prior loan paid off, in the last 12 months?',t:'radio',full:1,c:'c3',o:[['Purchased','Purchased in the last 12 months'],['Paid off','Prior loan paid off in the last 12 months'],['Neither','Neither']],req:'Choose one.',show:function(){return noLoan()}},
+ {id:'lontime',l:'Were the payments on that prior loan made on time?',t:'radio',full:1,c:'c2',o:YN,req:'Choose one.',show:function(){return noLoan()&&A.lprior==='Paid off'}},
+ {id:'lstatus',l:'Status with your current lender',t:'select',o:LSTATUS,req:'Choose one.',show:function(){return hasLoan()}},
+ {id:'rate',l:'Current interest rate',t:'select',o:RATES,opt:1,show:function(){return hasLoan()}},
+ {id:'mat',l:'Current loan matures',t:'select',o:MATS,opt:1,show:function(){return hasLoan()}},
  {id:'appr',l:'Has an appraisal been completed recently?',t:'radio',full:1,c:'c3',o:[['Yes','Yes'],['No','No'],['Not sure','Not sure']],opt:1,show:function(){return A.purpose!=='build'&&!(pur()&&A.cstat==='none')}},
  {id:'apprage',l:'About how long ago?',t:'select',o:APPRAGE,opt:1,show:function(){return A.appr==='Yes'&&A.purpose!=='build'}},
  {id:'apprshare',l:'Is it available for review on request?',t:'radio',c:'c2',o:YN,opt:1,show:function(){return A.appr==='Yes'&&A.purpose!=='build'}},
@@ -308,6 +310,8 @@ function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearT
 function acq(){return A.purpose==='buy'||A.purpose==='build'||(A.purpose==='rehab'&&A.rtype==='buy')}
 function pur(){return A.purpose==='buy'||(A.purpose==='rehab'&&A.rtype==='buy')}
 function isOwn(){return A.purpose==='refi'||A.purpose==='cash'||(A.purpose==='rehab'&&A.rtype==='own')}
+function noLoan(){return isOwn()&&A.ltype==='No current loan'}
+function hasLoan(){return isOwn()&&A.ltype!=='No current loan'}
 function proj(){return A.purpose==='build'||A.purpose==='rehab'}
 function isOpt(f){return typeof f.opt==='function'?f.opt():!!f.opt}
 function avail(v){return v==='Yes'?', available for review on request':(v==='No'?', not available for review':'')}
@@ -452,7 +456,8 @@ function sumHTML(){
   else if(p==='rehab')req+=row('Estimated value (as is)',np(usdS(A.value)))+row('Rehab budget',np(usdS(A.rbudget)))+row('Current balance',np(usdS(A.bal)))+row('New loan amount',np(usdS(A.newloan)))+rh();
   else{req+=row('Estimated value',np(usdS(A.value)))+row('Current balance',np(usdS(A.bal)));
     if(p==='cash')req+=row('New loan amount',np(usdS(A.newloan)))+row('Cash out',np(c.cashout!=null&&c.cashout>0?usd(c.cashout):null));}
-  if(isOwn())req+=rowO('Current loan type',A.ltype)+row('Status with current lender',np(A.lstatus))+rowO('Current rate',A.rate)+rowO('Current loan matures',A.mat);
+  if(hasLoan())req+=rowO('Current loan type',A.ltype)+row('Status with current lender',np(A.lstatus))+rowO('Current rate',A.rate)+rowO('Current loan matures',A.mat);
+  else if(noLoan())req+=row('Current loan',np('None'))+rowO('Recent history',A.lprior==='Purchased'?'Purchased in the last 12 months':(A.lprior==='Paid off'?'Prior loan paid off in the last 12 months'+(A.lontime==='Yes'?', paid on time':(A.lontime==='No'?', not always paid on time':'')):(A.lprior==='Neither'?'Neither purchased nor paid off in the last 12 months':'')));
   req+=row('Target closing',np(closingText()))+rowO('Open applications',A.openapp)+rowO('Open application details',A.openwho);
   if(proj())req+=rowO('Detailed prospectus',A.prosp?A.prosp+(A.prosp==='Yes'?avail(A.prospreq):''):'');
   if(A.purpose!=='build'&&!tbd)req+=rowO('Recent appraisal',A.appr?(A.appr==='Yes'?'Yes'+(A.apprage?', '+A.apprage.toLowerCase()+' ago':'')+avail(A.apprshare):A.appr):'');
@@ -546,7 +551,8 @@ function plain(){
     L.push('Rehab: '+[A.rnature,A.rarea==='Something else'?(A.rother||'Something else'):A.rarea].filter(Boolean).join(', ')+'  Planned start: '+(A.rstart||'')+'  Expected duration: '+(A.rtime||''))}
   else{L.push('Value: '+(usdS(A.value)||'')+'  Current balance: '+(usdS(A.bal)||''));if(A.purpose==='cash')L.push('New loan: '+(usdS(A.newloan)||''))}
   if(c.ltv!=null)L.push((proj()?'LTC: ':'LTV: ')+c.ltv+'%');if(closingText())L.push('Closing: '+closingText());if(A.openapp)L.push('Open applications: '+A.openapp+(A.openwho?' ('+A.openwho+')':''));
-  if(isOwn())L.push('Current loan: '+(A.ltype||'')+'  Status with lender: '+(A.lstatus||'')+(A.rate?'  Rate: '+A.rate:'')+(A.mat?'  Matures: '+A.mat:''));
+  if(hasLoan())L.push('Current loan: '+(A.ltype||'')+'  Status with lender: '+(A.lstatus||'')+(A.rate?'  Rate: '+A.rate:'')+(A.mat?'  Matures: '+A.mat:''));
+  else if(noLoan())L.push('Current loan: None'+(A.lprior?'  Recent history: '+A.lprior+(A.lprior==='Paid off'&&A.lontime?'  Paid on time: '+A.lontime:''):''));
   if(proj()&&A.prosp)L.push('Detailed prospectus: '+A.prosp+(A.prosp==='Yes'?avail(A.prospreq):''));
   if(A.appr&&A.purpose!=='build')L.push('Recent appraisal: '+A.appr+(A.apprage?' ('+A.apprage+' ago)':'')+avail(A.apprshare));
   if(A.goal)L.push('Goal: '+A.goal);if(A.rank&&A.rank.length)L.push('Priorities: '+A.rank.map(function(n,i){return (i+1)+' '+n}).join(', '));if(A.notes)L.push('Notes: '+A.notes);

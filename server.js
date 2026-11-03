@@ -154,7 +154,7 @@ function buildApp(db) {
         return res.status(429).json({ error: 'rate', message });
       }
       const m = mail.codeEmail(r.code, kind);
-      await mail.send({ to: email, subject: m.subject, text: m.text });
+      await mail.send({ to: email, subject: m.subject, text: m.text, html: m.html });
       res.json({ ok: true });
     } catch (e) {
       console.error('code email failed:', e.message);
@@ -236,7 +236,7 @@ function buildApp(db) {
     try {
       const attachment = [{ filename: kind === 'request' ? 'BluRidge-Financing-Request.pdf' : 'BluRidge-Personal-Financial-Statement.pdf', content: pdfBuf.toString('base64') }];
       const cm = kind === 'request' ? mail.requestEmail({ name: contact.name, wantsStatement: doc.wantsStatement }) : mail.clientEmail(contact);
-      await mail.send({ to: email, subject: cm.subject, text: cm.text, replyTo: config.replyTo || undefined, attachments: attachment });
+      await mail.send({ to: email, subject: cm.subject, text: cm.text, html: cm.html, replyTo: config.replyTo || undefined, attachments: attachment });
     } catch (e) { emailed = false; console.error('client email failed:', e.message); }
     try {
       await slack.notifyTeam({ id, kind, contact, wantsStatement: doc.wantsStatement });
