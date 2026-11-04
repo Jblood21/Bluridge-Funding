@@ -218,7 +218,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   r = await post('/api/code', { email: 'cap@b.co' }); chk('4th code in an hour refused', r.s === 429 && /hour/.test(r.j.message));
 
   // mail provider down on code request
-  mailMode = 'fail'; r = await post('/api/code', { email: 'down@b.co' }); chk('code mail failure gives a clear message', r.s === 502 && /801-706-2802/.test(r.j.message)); mailMode = 'ok';
+  mailMode = 'fail'; r = await post('/api/code', { email: 'down@b.co' }); chk('code mail failure gives a clear message', r.s === 502 && /385-220-5352/.test(r.j.message)); mailMode = 'ok';
 
   // ---- statement stored even if client email fails
   mails.length = 0; await post('/api/code', { email: 'fail@b.co' });
@@ -470,8 +470,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   // the PDF page can reach only this server
   const evil = []; const probe = await browser.newContext(); await probe.route('**/*', (rt) => rt.continue());
   mailMode = 'fail'; r = await post('/api/code', { kind: 'request', email: 'down2@b.co' }); mailMode = 'ok';
-  chk('request tool errors give the one phone number', r.s === 502 && /801-706-2802/.test(r.j.message));
-  chk('request emails and the statement email all use 801-706-2802, and the request page header and footer match', /801-706-2802/.test(bm.text) && /801-706-2802/.test(cm1.text) && /801-706-2802/.test(cm.text) && !/298\.5887|298-5887/.test((await (await fetch(base + '/request')).text())));
+  chk('request tool errors give the one phone number', r.s === 502 && /385-220-5352/.test(r.j.message));
+  chk('request emails and the statement email all use 385-220-5352, and the request page header and footer match', /385-220-5352/.test(bm.text) && /385-220-5352/.test(cm1.text) && /385-220-5352/.test(cm.text) && !/298\.5887|298-5887/.test((await (await fetch(base + '/request')).text())));
   chk('PDF renderer refuses answers it should not trust (no script keys, letters only)', (await post('/api/submit', rq({ email: 'x@y.co', code: '123456', answers: { 'bad key': 'x', purpose: 'refi', name: 'x', phone: '801-555-0142', consent: 'yes' } }))).j.error === 'expired'); await probe.close();
 
   // --- link into the statement tool: reads, fills, clears the address bar, ignores junk
@@ -679,7 +679,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   r = await deal({ phone: '123' }); chk('deal form: valid phone required', r.status === 422);
   mails.length = 0; r = await deal({ ['x'.repeat(50)]: 'k', 'Bad Key!': 'k', deal_notes: 'n'.repeat(9000) }); chk('deal form: odd keys dropped and long values capped', r.status === 200 && !/Bad Key/.test(mails[0].text) && !/xxxxxxxxxx/.test(mails[0].text) && mails[0].text.length < 6000);
   r = await fetch(base + '/api/submit-deal', { method: 'POST', headers: same, body: '{"a":"' + 'x'.repeat(70000) + '"}' }); chk('deal form: oversized body refused', r.status === 413);
-  mailMode = 'fail'; r = await deal({}); const dj = await r.json(); mailMode = 'ok'; chk('deal form: email failure tells the person to call', r.status === 502 && /801-706-2802/.test(dj.message));
+  mailMode = 'fail'; r = await deal({}); const dj = await r.json(); mailMode = 'ok'; chk('deal form: email failure tells the person to call', r.status === 502 && /385-220-5352/.test(dj.message));
   r = await fetch(base + '/api/submit-deal', { method: 'GET' }); chk('deal form: GET is not allowed', r.status === 404);
   r = await fetch(base + '/api/submit-deal', { method: 'POST', headers: same, body: '[1,2]' }); chk('deal form: array body refused', r.status === 400);
 

@@ -1,5 +1,5 @@
 Contact: mailto:info@bluridgefunding.com
-Contact: tel:+1-801-706-2802
+Contact: tel:+1-385-220-5352
 Expires: 2027-07-31T00:00:00.000Z
 Preferred-Languages: en
 Canonical: https://bluridgefunding.com/.well-known/security.txt

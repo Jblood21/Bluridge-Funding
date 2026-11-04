@@ -16,7 +16,7 @@ The BluRidge Funding partners and team members who review your request can see i
 
 We keep your request in this tool for 90 days, then delete it. If we work together, it moves to your loan file, which we keep as the law requires. Read our privacy policy (links to https://bluridgefunding.com/privacy/).
 
-Questions about your information? Call us at 801-706-2802.
+Questions about your information? Call us at 385-220-5352.
 
 **Consent boxes** (consent version `2026-10.3`, stored with every record)
 - Request: By checking this box, you agree that BluRidge Funding may contact you at the email and phone number you provided, by phone call or text message (SMS), sometimes using automated technology, about your inquiry and related financing services, including marketing messages. Consent is not a condition of getting financing. Msg & data rates may apply. Reply STOP to opt out.
