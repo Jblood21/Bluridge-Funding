@@ -22,7 +22,7 @@ const { handleDeal } = require('./lib/deal');
 const PAGES = { '/request': path.join(__dirname, 'public', 'request', 'index.html'), '/statement': path.join(__dirname, 'public', 'statement', 'index.html') };
 const SITE_DIR = path.join(__dirname, 'site');
 // The marketing site's page policy (it was the site's _headers file). Koalendar books calls.
-const SITE_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://koalendar.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src https://koalendar.com https://app.koalendar.com https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests";
+const SITE_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://koalendar.com https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src https://koalendar.com https://app.koalendar.com https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests";
 const KINDS = ['statement', 'request'];
 const PURPOSES = ['buy', 'build', 'rehab', 'refi', 'cash'];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
