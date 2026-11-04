@@ -9,9 +9,17 @@
     window.gtag = function () { window.dataLayer.push(arguments); };
     window.gtag('js', new Date());
     window.gtag('config', ID);
-    var s = document.createElement('script');
-    s.async = true;
-    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID;
-    document.head.appendChild(s);
+    // Load the Google script after the first scroll, click, key press or touch, or after 3 seconds.
+    // Events fired before then wait in the queue, so nothing is lost.
+    var loaded = false;
+    var load = function () {
+      if (loaded) return; loaded = true;
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID;
+      document.head.appendChild(s);
+    };
+    ['scroll', 'click', 'keydown', 'touchstart', 'pointermove'].forEach(function (ev) { window.addEventListener(ev, load, { once: true, passive: true }); });
+    setTimeout(load, 3000);
   } catch (e) {}
 })();
