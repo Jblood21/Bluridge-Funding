@@ -65,7 +65,21 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     chk('IndexNow first run sends every page with the key and its location', r1.sent > 60 && p1.includes('https://tools.example.com/') && p1.includes('https://tools.example.com/request') && indexnowPosts.every((p) => p.key === cfg.indexnowKey && p.host === 'tools.example.com' && p.keyLocation === 'https://tools.example.com/' + cfg.indexnowKey + '.txt') && !p1.some((u) => /404/.test(u)));
     indexnowPosts.length = 0;
     const r2 = await inx.run(db, path.join(__dirname, '..', 'site'), path.join(__dirname, '..', 'public'));
-    chk('IndexNow second run sends nothing when no page changed', r2.sent === 0 && indexnowPosts.length === 0); }
+    chk('IndexNow second run sends nothing when no page changed', r2.sent === 0 && indexnowPosts.length === 0);
+    const fs2 = require('fs'), os = require('os'); const tmp = fs2.mkdtempSync(path.join(os.tmpdir(), 'inx-')); const ts = path.join(tmp, 'site'), tp = path.join(tmp, 'pub');
+    fs2.mkdirSync(path.join(ts, 'a'), { recursive: true }); fs2.mkdirSync(tp);
+    fs2.writeFileSync(path.join(ts, 'index.html'), '<p>home</p>'); fs2.writeFileSync(path.join(ts, 'a', 'index.html'), '<p>one</p>');
+    const o = { base: 'https://x.example', enabled: true };
+    indexnowPosts.length = 0; await inx.run(db, ts, tp, o);
+    fs2.writeFileSync(path.join(ts, 'a', 'index.html'), '<p>two</p>');
+    indexnowPosts.length = 0; const r3 = await inx.run(db, ts, tp, o);
+    chk('IndexNow resends only the page that changed', r3.sent === 1 && indexnowPosts.length === 1 && indexnowPosts[0].urlList.join() === 'https://x.example/a/');
+    const ch = (await db.query(`SELECT url, changed_at FROM indexnow_pages WHERE url LIKE 'https://x.example/%'`)).rows;
+    chk('only the changed page gets a changed date', ch.find((x) => x.url === 'https://x.example/a/').changed_at !== null && ch.find((x) => x.url === 'https://x.example/').changed_at === null);
+    fs2.writeFileSync(path.join(tmp, 'sitemap.xml'), '<urlset><url><loc>https://bluridgefunding.com/a/</loc><lastmod>2020-01-01</lastmod><priority>0.8</priority></url><url><loc>https://bluridgefunding.com/</loc><lastmod>2020-01-01</lastmod><priority>1.0</priority></url></urlset>');
+    const sm = await inx.sitemapXml(db, path.join(tmp, 'sitemap.xml')); const today = new Date().toISOString().slice(0, 10);
+    chk('sitemap serves the real change date for a changed page and keeps the file date for the rest', sm.includes('/a/</loc><lastmod>' + today) && sm.includes('bluridgefunding.com/</loc><lastmod>2020-01-01'));
+    const smr = await fetch(base + '/sitemap.xml'); chk('sitemap.xml route serves XML', smr.status === 200 && /xml/.test(smr.headers.get('content-type') || '') && /<urlset/.test(await smr.text())); }
   const home = await (await fetch(base + '/')).text();
   chk('site pages load Cloudflare Web Analytics and the site policy allows it', /fd283ad4a4b241a8bbff7ff702b6143e/.test(home) && /static\.cloudflareinsights\.com/.test((await fetch(base + '/')).headers.get('content-security-policy') || ''));
   chk('tool pages carry no analytics', !/cloudflareinsights/.test(await (await fetch(base + '/request')).text()) && !/cloudflareinsights/.test(await (await fetch(base + '/statement')).text()) && !/cloudflareinsights/.test(await (await fetch(base + '/deal-brief/')).text()));

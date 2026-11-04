@@ -261,6 +261,9 @@ function buildApp(db) {
   });
 
   // ---- The marketing site: the same files and rules it had before, now served from here ----
+  app.get('/sitemap.xml', async (req, res, next) => {
+    try { res.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(await indexnow.sitemapXml(db, path.join(SITE_DIR, 'sitemap.xml'))); } catch (e) { next(e); }
+  });
   const html404 = fs.readFileSync(path.join(SITE_DIR, '404.html'));
   app.use(express.static(SITE_DIR, {
     dotfiles: 'allow', index: 'index.html', redirect: true, etag: true, maxAge: 0,
