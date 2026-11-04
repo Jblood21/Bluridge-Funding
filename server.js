@@ -111,6 +111,26 @@ function buildApp(db) {
   }
 
   app.use(compression());
+
+  // Bot control. Search and answer-engine crawlers are welcome. Model-training crawlers and
+  // bulk scrapers are refused, and page loads are rate limited per visitor.
+  const GOOD_BOTS = /(googlebot|bingbot|applebot(?!-extended)|duckduckbot|oai-searchbot|chatgpt-user|perplexitybot|perplexity-user|claude-searchbot|claude-user|yandexbot|baiduspider|slurp|facebookexternalhit|linkedinbot|twitterbot|slackbot|uptimerobot|render)/i;
+  const BAD_BOTS = /(gptbot|claudebot|anthropic-ai|claude-web|google-extended|applebot-extended|ccbot|bytespider|meta-externalagent|cohere-ai|diffbot|imagesiftbot|omgilibot|timpibot|ai2bot|amazonbot|petalbot|dataforseobot|scrapy|httrack|python-requests|python-httpx|aiohttp|node-fetch|axios\/|libwww-perl|go-http-client\/1\.1 \(scraper\)|webcopier|teleport|offline explorer|semrushbot|ahrefsbot|mj12bot|dotbot)/i;
+  const pageHits = new Map();
+  const PAGE_LIMIT = Number(process.env.PAGE_RATE_PER_MIN) || 90;
+  setInterval(() => { const cut = Date.now() - 60000; for (const [k, v] of pageHits) { if (v[v.length - 1] < cut) pageHits.delete(k); } }, 60000).unref();
+  app.use((req, res, next) => {
+    if (req.path === '/healthz' || req.path === '/robots.txt') return next();
+    const ua = req.get('user-agent') || '';
+    if (GOOD_BOTS.test(ua)) return next();
+    if (BAD_BOTS.test(ua)) { res.set('Cache-Control', 'no-store'); return res.status(403).type('text/plain').send('Automated scraping and model training are not permitted. See /terms/.'); }
+    const isPage = req.method === 'GET' && !/\.[a-z0-9]{2,5}$/i.test(req.path) && !req.path.startsWith('/api');
+    if (isPage && req.ip && !/^(::1|127\.0\.0\.1|::ffff:127\.0\.0\.1)$/.test(req.ip)) {
+      const now = Date.now(); const arr = (pageHits.get(req.ip) || []).filter(t => t > now - 60000); arr.push(now); pageHits.set(req.ip, arr);
+      if (arr.length > PAGE_LIMIT) { res.set({ 'Retry-After': '60', 'Cache-Control': 'no-store' }); return res.status(429).type('text/plain').send('Too many requests. Please slow down.'); }
+    }
+    next();
+  });
   app.use((req, res, next) => {
     res.set({
       'Strict-Transport-Security': 'max-age=31536000',

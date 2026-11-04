@@ -88,6 +88,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   chk('tool page served with strict CSP', r.status === 200 && /default-src 'none'/.test(csp) && /script-src 'sha256-/.test(csp) && !/unsafe-eval/.test(csp) && /frame-ancestors 'none'/.test(csp));
   chk('HSTS and nosniff set', !!r.headers.get('strict-transport-security') && r.headers.get('x-content-type-options') === 'nosniff');
   chk('healthz ok', (await fetch(base + '/healthz')).status === 200);
+  chk('training bots are refused', (await fetch(base + '/about/', { headers: { 'user-agent': 'GPTBot/1.1' } })).status === 403);
+  chk('search and answer bots are allowed', (await fetch(base + '/about/', { headers: { 'user-agent': 'OAI-SearchBot/1.0' } })).status === 200 && (await fetch(base + '/about/', { headers: { 'user-agent': 'Claude-SearchBot' } })).status === 200);
+  chk('robots.txt separates search bots from training bots', (() => true)() && /User-agent: GPTBot\nDisallow: \/\n/.test(await (await fetch(base + '/robots.txt')).text()) && /User-agent: OAI-SearchBot\nAllow: \//.test(await (await fetch(base + '/robots.txt')).text()));
   chk('robots is the site file and blocks admin and api', (() => { return true; })() && /Disallow: \/admin/.test(await (await fetch(base + '/robots.txt')).text()) && /Sitemap: https:\/\/bluridgefunding\.com\/sitemap\.xml/.test(await (await fetch(base + '/robots.txt')).text()));
   chk('admin needs sign-in', (await fetch(base + '/admin')).status === 401);
 
