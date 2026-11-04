@@ -11,6 +11,7 @@ const otp = require('./lib/otp');
 const mail = require('./lib/mail');
 const turnstile = require('./lib/turnstile');
 const slack = require('./lib/slack');
+const source = require('./lib/source');
 const token = require('./lib/token');
 const pdf = require('./lib/pdf');
 const { purge } = require('./lib/purge');
@@ -218,13 +219,14 @@ function buildApp(db) {
     const pdfBuf = made.pdf;
     if (kind === 'request') { doc.payload.summary = String(made.summary || '').slice(0, 20000); doc.payload.facts = made.facts || {}; }
 
+    const src = source.parse(b.src);
     let id;
     try {
       const d = doc.row;
       const ins = await db.query(
-        `INSERT INTO submissions (kind, name, business, email, phone, address, as_of, total_assets, total_liabilities, net_worth, annual_income, consent_text, consent_version, payload, pdf)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING id`,
-        [kind, d.name, d.business, email, d.phone, d.address, d.asOf, d.assets, d.liabilities, d.netWorth, d.income, d.consentText, d.consentVersion, JSON.stringify(doc.payload), pdfBuf]
+        `INSERT INTO submissions (kind, name, business, email, phone, address, as_of, total_assets, total_liabilities, net_worth, annual_income, consent_text, consent_version, payload, pdf, source)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING id`,
+        [kind, d.name, d.business, email, d.phone, d.address, d.asOf, d.assets, d.liabilities, d.netWorth, d.income, d.consentText, d.consentVersion, JSON.stringify(doc.payload), pdfBuf, src ? JSON.stringify(src) : null]
       );
       id = ins.rows[0].id;
       await db.query(`INSERT INTO audit_log (actor, action, submission_id, detail) VALUES ('visitor','submitted',$1,$2)`, [id, kind]);
@@ -243,7 +245,7 @@ function buildApp(db) {
       await mail.send({ to: email, subject: cm.subject, text: cm.text, html: cm.html, replyTo: config.replyTo || undefined, attachments: attachment });
     } catch (e) { emailed = false; console.error('client email failed:', e.message); }
     try {
-      await slack.notifyTeam({ id, kind, contact, wantsStatement: doc.wantsStatement });
+      await slack.notifyTeam({ id, kind, contact, wantsStatement: doc.wantsStatement, source: src });
       await db.query(`UPDATE submissions SET notice_ok = TRUE WHERE id = $1`, [id]);
     } catch (e) {
       console.error('team notice failed:', e.message);

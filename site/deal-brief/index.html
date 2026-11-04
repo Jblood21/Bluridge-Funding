@@ -102,6 +102,7 @@ if(TURNSTILE_SITE_KEY){
 }
 </script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script src="/src.js" defer></script>
 </head>
 <body>
 <header>
@@ -410,7 +411,7 @@ if((a.getAttribute('href')||'')==='/schedule/')brTrack('schedule_click');
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ err.textContent='Please enter a valid email.'; err.style.display='block'; return; }
     err.style.display='none';
     var d=collect(); d.name=name; d.email=email; d.phone=phone; var pvS=(window.dbPrio&&dbPrio.value())||''; if(pvS) d.borrower_priorities=pvS;
-    d._elapsed=Math.round((Date.now()-_pageLoadedAt)/1000);
+    d._elapsed=Math.round((Date.now()-_pageLoadedAt)/1000); d._src=window.brSrc&&window.brSrc();
     d._subject='Deal brief from '+name;
     function done(){ document.getElementById('sendPanel').style.display='none'; document.getElementById('sentMsg').style.display='block'; if(window.brTrack)brTrack('brief_sent'); }
     if(!ENDPOINT){

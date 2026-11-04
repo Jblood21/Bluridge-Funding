@@ -16,6 +16,7 @@
 <meta name="twitter:title" content="Financing Request | BluRidge Funding">
 <meta name="twitter:description" content="Answer a few questions and get a one-page summary that starts you toward the right financing.">
 <meta name="twitter:image" content="https://bluridgefunding.com/images/og-tools.png">
+<script>(function(){try{var K='br_src',L=localStorage,P=new URLSearchParams(location.search),G=function(n){return(P.get(n)||'').slice(0,80)},C={s:G('utm_source'),m:G('utm_medium'),c:G('utm_campaign'),r:'',l:location.pathname.slice(0,100),t:Date.now()};try{var H=document.referrer&&new URL(document.referrer).hostname;if(H&&H!==location.hostname)C.r=H.slice(0,80)}catch(e){}var O=null;try{O=JSON.parse(L.getItem(K)||'null')}catch(e){}var tagged=function(x){return x&&(x.s||x.m||x.c||x.r)};if(!O||Date.now()-O.t>2592e6||(!tagged(O)&&tagged(C)))L.setItem(K,JSON.stringify(C))}catch(e){}window.brSrc=function(){try{var x=JSON.parse(localStorage.getItem('br_src')||'null');if(x)delete x.t;return x}catch(e){return null}}})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "BluRidge Financing Request", "url": "https://bluridgefunding.com/request", "description": "Answer a few questions and get a one-page summary that starts you toward the right financing.", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "provider": {"@type": "Organization", "@id": "https://bluridgefunding.com/#organization", "name": "BluRidge Funding LLC", "url": "https://bluridgefunding.com/"}}</script>
 <style>
 @font-face{font-family:"Plus Jakarta Sans";src:url(data:font/woff2;base64,{{FONT}}) format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
@@ -538,7 +539,7 @@ function submitRequest(tok){
   if(!tok&&code.length!==6){A._gateErr='Enter the 6-digit code from your email.';render();var ci=$('#f__code');if(ci)ci.focus();return}
   var ans={};Object.keys(A).forEach(function(k){if(k.charAt(0)!=='_'&&k!=='step')ans[k]=A[k]});
   A._busy=true;A._gateErr='';render();
-  post('/submit',{kind:'request',email:A.email,code:tok?undefined:code,token:tok||undefined,answers:ans,consent:{given:true,text:CONSENT_TEXT,version:CONSENT_VERSION},website:($('#hp')&&$('#hp').value)||''}).then(function(r){
+  post('/submit',{kind:'request',src:window.brSrc&&window.brSrc(),email:A.email,code:tok?undefined:code,token:tok||undefined,answers:ans,consent:{given:true,text:CONSENT_TEXT,version:CONSENT_VERSION},website:($('#hp')&&$('#hp').value)||''}).then(function(r){
     A._busy=false;
     if(r.ok){if(r.j&&r.j.token)vset(A.email,r.j.token);A._emailed=!!(r.j&&r.j.emailed);A._codeSent=false;A._code='';A.step=SUM;A._focus=true;persistNow();render();window.scrollTo({top:0,behavior:'smooth'})}
     else if(r.j&&r.j.error==='token'){vclear();sendCode('For your security, confirm your email again.')}
