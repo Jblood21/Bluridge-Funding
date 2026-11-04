@@ -621,3 +621,16 @@ footer .foot-logo{width:230px;height:auto;margin-bottom:.4rem}
 .deal:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
 .team-card{box-shadow:var(--shadow-md);border-radius:16px;overflow:hidden;background:#fff}
 .scene img{box-shadow:var(--shadow-md)}
+
+/* Accessibility: contrast fixes */
+:root{--gold-ink:#765c26}
+.team-title{color:var(--gold-ink)}
+.team-contact a{color:var(--ridge)}
+.calc-note a,.calc-note a:visited{color:var(--gold-ink);text-decoration:underline}
+.calc-note a:hover{color:var(--charcoal)}
+.rr-scroll{max-width:100%;overflow-x:auto}
+.input-card,.calc{min-width:0}
+:root{--link:#46658a}
+.prose a,.answer a,.midcta a,.deal-more,.related-reading a:not(.card),.faq a,.calc-note a{color:var(--link)}
+.prose a,.answer a,.faq a{text-decoration:underline;text-underline-offset:2px}
+.rr-scroll{position:relative}

@@ -271,7 +271,8 @@ function buildApp(db) {
       const rel = path.relative(SITE_DIR, file).split(path.sep).join('/');
       if (/\.html$/.test(rel)) {
         res.set({ 'Content-Security-Policy': SITE_CSP, 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Cache-Control': 'no-cache' });
-      } else if (/^(images|fonts)\//.test(rel)) res.set('Cache-Control', 'public, max-age=31536000, immutable');
+      } else if (/^fonts\//.test(rel)) res.set('Cache-Control', 'public, max-age=31536000, immutable');
+      else if (/^images\//.test(rel)) res.set('Cache-Control', 'public, max-age=604800');   // a week: images keep their file names when replaced
       else if (rel === 'styles.css') res.set('Cache-Control', 'public, max-age=86400');
     },
   }));

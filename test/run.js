@@ -633,7 +633,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const getn = (p2, o = {}) => fetch(base + p2, Object.assign({ redirect: 'manual' }, o));
   r = await getn('/about/'); chk('site page serves with site CSP, no-cache and strict-origin referrer', r.status === 200 && /frame-src https:\/\/koalendar\.com/.test(r.headers.get('content-security-policy')) && r.headers.get('cache-control') === 'no-cache');
   r = await getn('/about'); chk('site directory without a slash redirects to the slash', r.status === 301 && r.headers.get('location') === '/about/');
-  r = await getn('/images/logo-horizontal.png'); chk('images are cached for a year', r.status === 200 && /max-age=31536000, immutable/.test(r.headers.get('cache-control')));
+  r = await getn('/images/logo-horizontal.png'); chk('images are cached for a week', r.status === 200 && /max-age=604800/.test(r.headers.get('cache-control')));
   r = await getn('/fonts/PlusJakartaSans-Variable.woff2'); chk('fonts are cached for a year', r.status === 200 && /immutable/.test(r.headers.get('cache-control')));
   r = await fetch(base + '/', { headers: { 'accept-encoding': 'gzip' } }); chk('site pages are compressed when the browser accepts it', r.status === 200 && r.headers.get('content-encoding') === 'gzip');
   r = await fetch(base + '/llms-full.txt'); chk('llms-full.txt is served as text', r.status === 200 && /BluRidge Funding LLC/.test(await r.text()));
