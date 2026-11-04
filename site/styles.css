@@ -529,3 +529,4 @@ table.params{max-width:none}
 .hero-home::after{background:linear-gradient(0deg,rgba(26,37,47,.92) 0%,rgba(26,37,47,.62) 34%,rgba(26,37,47,.3) 66%,rgba(26,37,47,.18) 100%)}
 .hero-home .eyebrow{text-shadow:0 1px 8px rgba(26,37,47,.6)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.hero-home{padding-top:4.5rem}
