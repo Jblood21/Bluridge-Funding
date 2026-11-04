@@ -36,6 +36,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "@id": "https://bluridgefunding.com/insights/27-retail-property-financing/#webpage", "url": "https://bluridgefunding.com/insights/27-retail-property-financing/", "speakable": {"@type": "SpeakableSpecification", "cssSelector": [".answer"]}, "isPartOf": {"@id": "https://bluridgefunding.com/#website"}}</script>
 <script src="/src.js" defer></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "fd283ad4a4b241a8bbff7ff702b6143e"}'></script><!-- End Cloudflare Web Analytics -->
+<script src="/ga.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -151,7 +152,7 @@ document.getElementById('navtoggle').addEventListener('click',function(){
 <script>
 window.dataLayer=window.dataLayer||[];
 document.addEventListener('DOMContentLoaded',function emxInit(){Array.prototype.forEach.call(document.querySelectorAll('a.emx'),function(a){var e=a.getAttribute('data-eu')+'\u0040'+a.getAttribute('data-ed');a.href='mailto:'+e;a.textContent=a.textContent.indexOf('[at]')>-1?e:a.textContent;});});
-window.brTrack=function(n,p){try{window.dataLayer.push({event:n,props:p||{}});if(window.plausible)window.plausible(n,{props:p||{}});}catch(e){}};
+window.brTrack=function(n,p){try{if(window.gtag)window.gtag('event',n,p||{});if(window.plausible)window.plausible(n,{props:p||{}});}catch(e){}};
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(!a)return;
 if((a.getAttribute('href')||'').indexOf('tel:')===0)brTrack('phone_click');
 if((a.getAttribute('href')||'')==='/schedule/')brTrack('schedule_click');
