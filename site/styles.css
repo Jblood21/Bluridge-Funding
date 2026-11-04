@@ -614,3 +614,10 @@ footer .foot-logo{width:230px;height:auto;margin-bottom:.4rem}
 .grid-3.rows .card:not(:has(.pathicon)) h3,.grid-3.rows .card:not(:has(.pathicon)) p{grid-column:1}
 .grid-3.rows .card:not(:has(.pathicon)) .more{grid-column:2}
 @media(max-width:640px){.grid-3.rows .card:not(:has(.pathicon)){grid-template-columns:1fr}.grid-3.rows .card:not(:has(.pathicon)) .more{grid-column:1}}
+
+.prose-split p{margin-bottom:1rem;font-size:1.04rem}
+.split-copy.prose-split>p:first-child{font-size:1.15rem;color:var(--charcoal)}
+.deal{background:#fff;border-radius:14px;box-shadow:var(--shadow-sm);border-top:3px solid var(--gold);transition:transform .2s ease,box-shadow .2s ease}
+.deal:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+.team-card{box-shadow:var(--shadow-md);border-radius:16px;overflow:hidden;background:#fff}
+.scene img{box-shadow:var(--shadow-md)}
