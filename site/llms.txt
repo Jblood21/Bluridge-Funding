@@ -35,6 +35,8 @@ Key facts:
 - [Financing Request](https://bluridgefunding.com/request): answer a few questions and get a one-page summary that starts you toward the right financing
 - [Deal Brief Builder](https://bluridgefunding.com/deal-brief/): build a one-page commercial deal brief and send it for review
 - [Commercial Loan Calculators](https://bluridgefunding.com/calculators/): Bridge cost, cash to close, maximum loan, DSCR, and 1031 deadline calculators.
+- [Document Checklist Builder](https://bluridgefunding.com/document-checklist/): Pick a loan type and property to get the documents a lender will ask for. Runs in the browser.
+- [Rent Roll and NOI Worksheet](https://bluridgefunding.com/rent-roll-noi/): List units or tenants and expenses to see net operating income, cap rate and DSCR. Runs in the browser.
 - [Personal Financial Statement Builder](https://bluridgefunding.com/statement): Builds a lender-ready PFS in the browser.
 - [Loan Comparison Chart](https://bluridgefunding.com/loan-comparison/): Bank, SBA, bridge, agency, and DSCR financing side by side.
 - [Glossary](https://bluridgefunding.com/glossary/): Definitions of commercial financing terms.

@@ -5342,3 +5342,11 @@ Ready when you are
 ## Tell us about your deal
 Send the property, the loan amount, and your timeline. We will tell you whether it looks like something we can help with, usually within one business day.Submit Deal Details
 Not ready to submit? You can build a one-page deal brief in three minutes first.Or just call: 801-706-2802
+
+## Document Checklist Builder
+URL: https://bluridgefunding.com/document-checklist/
+A free tool that builds the document checklist a commercial lender will ask for, based on the loan type, property type, borrower type and a few deal details. It runs in the browser and stores nothing. The list can be printed or saved as a PDF.
+
+## Rent Roll and NOI Worksheet
+URL: https://bluridgefunding.com/rent-roll-noi/
+A free worksheet for listing units or tenants, entering income and expenses, and seeing net operating income, cap rate, debt service coverage and debt yield. It runs in the browser and stores nothing. The NOI can be sent to the Deal Brief Builder.

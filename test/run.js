@@ -102,6 +102,15 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     chk('Google Analytics is not on the request or statement pages', !/ga\.js|googletagmanager/.test(await (await fetch(base + '/request')).text()) && !/ga\.js|googletagmanager/.test(await (await fetch(base + '/statement')).text()));
     const csp2 = (await fetch(base + '/')).headers.get('content-security-policy') || '';
     chk('site policy allows the Google Analytics addresses', /script-src[^;]*googletagmanager\.com/.test(csp2) && /connect-src[^;]*google-analytics\.com/.test(csp2)); }
+  { const tp = await browser.newPage(); const pe = []; tp.on('pageerror', (e) => pe.push(String(e)));
+    await tp.goto(base + '/document-checklist/'); await tp.selectOption('#cl-type', 'sba'); await tp.check('#cl-reno'); await tp.click('#cl-build');
+    const nItems = await tp.locator('.cl-item').count(); await tp.locator('.cl-item input').first().check();
+    chk('document checklist builds a list and counts progress', nItems > 20 && /^1 of \d+ ready$/.test(await tp.innerText('#cl-progress')));
+    await tp.goto(base + '/rent-roll-noi/'); await tp.click('#rr-ex');
+    const noi = await tp.innerText('#o-noi'), dscr = await tp.innerText('#o-dscr'), href = await tp.getAttribute('#o-brief', 'href');
+    chk('rent roll worksheet totals NOI, DSCR and links to the deal brief', noi === '$87,510' && dscr === '1.23x' && /noi=87510/.test(href));
+    await tp.goto(base + href); chk('deal brief prefills from the NOI worksheet', (await tp.inputValue('#noi')) === '$87,510' && (await tp.inputValue('#loanAmount')) === '$850,000');
+    chk('new tool pages run without script errors', pe.length === 0); await tp.close(); }
   const tsStub = (route) => route.fulfill({ contentType: 'application/javascript', body: "window.turnstile={render:function(el,o){setTimeout(function(){o.callback('stub-token')},10);return 'w1'},remove:function(){}};" });
   await ctx.route('https://challenges.cloudflare.com/**', tsStub);
   const page = await ctx.newPage();
