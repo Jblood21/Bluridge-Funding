@@ -40,6 +40,7 @@ One service runs the whole of bluridgefunding.com: the marketing site (the `site
 | `MAIL_REPLY_TO` | Where replies to the PDF email go. `alanblood@bluridgefunding.com` |
 | `SLACK_WEBHOOK_URL` | The address from Step 2 |
 | `TURNSTILE_SECRET_KEY` | The secret key of the Cloudflare Turnstile widget. It powers the "are you human" check on the code step and the deal form. The site key is public and sits in the page code |
+| `INDEXNOW` | Set to `on` and each start tells Bing and other search engines (through IndexNow) which site pages changed since the last start. The key is public and lives in a text file at the site root. Leave it unset in development. |
 | `SCHEDULE_LINK` | The link where borrowers book a time to talk. Must start with `https://`. The blueprint sets https://bluridgefunding.com/schedule/. Leave blank to leave the line out of the email |
 | `PUBLIC_BASE_URL` | `https://bluridgefunding.com` (no slash at the end) |
 | `NOTIFY_EMAIL` | Where the site's deal-brief emails go. Defaults to `info@bluridgefunding.com` |

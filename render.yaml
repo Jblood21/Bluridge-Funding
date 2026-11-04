@@ -29,6 +29,8 @@ services:
         sync: false
       - key: TURNSTILE_SECRET_KEY
         sync: false
+      - key: INDEXNOW
+        value: "on"
       - key: SCHEDULE_LINK
         value: https://bluridgefunding.com/schedule/
       - key: PUBLIC_BASE_URL

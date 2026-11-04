@@ -9,12 +9,14 @@ const path = require('path');
 
 const mails = [];
 const slackPosts = [];
+const indexnowPosts = [];
 let mailMode = 'ok';
 let slackMode = 'ok';
 const mock = http.createServer((req, res) => {
   let b = ''; req.on('data', (c) => (b += c));
   req.on('end', () => {
     if (req.url.startsWith('/turnstile')) { const q = new URLSearchParams(b); res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ success: q.get('secret') === 'ts-secret' && q.get('response') === 'good-token' })); }
+    if (req.url.startsWith('/indexnow')) { indexnowPosts.push(JSON.parse(b)); res.writeHead(200); return res.end('ok'); }
     if (req.url.startsWith('/slack')) {
       if (slackMode === 'fail') { res.writeHead(500); return res.end('no'); }
       slackPosts.push(JSON.parse(b)); res.writeHead(200); return res.end('ok');
@@ -36,7 +38,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     NODE_ENV: 'test', SESSION_SECRET: 'x'.repeat(40), RESEND_API_KEY: 're_test', RESEND_API_URL: `http://127.0.0.1:${mock.address().port}/emails`,
     MAIL_FROM: 'BluRidge <statements@mail.bluridgefunding.com>', SLACK_WEBHOOK_URL: `http://127.0.0.1:${mock.address().port}/slack/T000/B000/secret`, MAIL_REPLY_TO: 'alan@example.com',
     PUBLIC_BASE_URL: 'https://tools.example.com', RETENTION_DAYS: '90', SCHEDULE_LINK: 'https://cal.example.com/alan', ADMIN_USER: 'admin', ADMIN_PASSWORD: 'correct horse battery',
-    CHROMIUM_PATH: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium', PORT: '0', IP_LIMIT_PER_HOUR: '500', DEAL_LIMIT_PER_HOUR: '40',
+    CHROMIUM_PATH: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium', INDEXNOW: 'on', INDEXNOW_URL: `http://127.0.0.1:${mock.address().port}/indexnow`, PORT: '0', IP_LIMIT_PER_HOUR: '500', DEAL_LIMIT_PER_HOUR: '40',
   });
   delete process.env.DATABASE_URL;
   const { connect } = require('../lib/db');
@@ -55,6 +57,15 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   r = await fetch(base + '/statement');
   const csp = r.headers.get('content-security-policy') || '';
   const cspReq = (await fetch(base + '/request')).headers.get('content-security-policy') || '';
+  { const inx = require('../lib/indexnow'); const cfg = require('../lib/config');
+    const keyFile = await fetch(base + '/' + cfg.indexnowKey + '.txt');
+    chk('IndexNow key file is served and holds the key', keyFile.status === 200 && (await keyFile.text()).trim() === cfg.indexnowKey);
+    const r1 = await inx.run(db, path.join(__dirname, '..', 'site'), path.join(__dirname, '..', 'public'));
+    const p1 = indexnowPosts.flatMap((p) => p.urlList);
+    chk('IndexNow first run sends every page with the key and its location', r1.sent > 60 && p1.includes('https://tools.example.com/') && p1.includes('https://tools.example.com/request') && indexnowPosts.every((p) => p.key === cfg.indexnowKey && p.host === 'tools.example.com' && p.keyLocation === 'https://tools.example.com/' + cfg.indexnowKey + '.txt') && !p1.some((u) => /404/.test(u)));
+    indexnowPosts.length = 0;
+    const r2 = await inx.run(db, path.join(__dirname, '..', 'site'), path.join(__dirname, '..', 'public'));
+    chk('IndexNow second run sends nothing when no page changed', r2.sent === 0 && indexnowPosts.length === 0); }
   const home = await (await fetch(base + '/')).text();
   chk('site pages load Cloudflare Web Analytics and the site policy allows it', /fd283ad4a4b241a8bbff7ff702b6143e/.test(home) && /static\.cloudflareinsights\.com/.test((await fetch(base + '/')).headers.get('content-security-policy') || ''));
   chk('tool pages carry no analytics', !/cloudflareinsights/.test(await (await fetch(base + '/request')).text()) && !/cloudflareinsights/.test(await (await fetch(base + '/statement')).text()) && !/cloudflareinsights/.test(await (await fetch(base + '/deal-brief/')).text()));

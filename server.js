@@ -12,6 +12,7 @@ const mail = require('./lib/mail');
 const turnstile = require('./lib/turnstile');
 const slack = require('./lib/slack');
 const source = require('./lib/source');
+const indexnow = require('./lib/indexnow');
 const token = require('./lib/token');
 const pdf = require('./lib/pdf');
 const { purge } = require('./lib/purge');
@@ -290,7 +291,10 @@ async function main() {
   config.validate();
   const db = await connect();
   const app = buildApp(db);
-  const server = app.listen(config.port, () => console.log(`BluRidge tools listening on ${config.port}`));
+  const server = app.listen(config.port, () => {
+    console.log(`BluRidge tools listening on ${config.port}`);
+    indexnow.run(db, SITE_DIR, path.join(__dirname, 'public')).then((r) => { if (r && r.sent) console.log(`IndexNow: told search engines about ${r.sent} changed pages`); }).catch((e) => console.error('IndexNow failed:', e.message));
+  });
   // Delete expired statements now and every hour after.
   const sweep = () => purge(db).then((r) => { if (r.submissions || r.codes || r.audit) console.log('purge', JSON.stringify(r)); }).catch((e) => console.error('purge failed:', e.message));
   sweep();
