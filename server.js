@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const express = require('express');
+const compression = require('compression');
 const config = require('./lib/config');
 const { connect } = require('./lib/db');
 const { limiter } = require('./lib/limiter');
@@ -107,6 +108,7 @@ function buildApp(db) {
     pages[route] = { html, csp };
   }
 
+  app.use(compression());
   app.use((req, res, next) => {
     res.set({
       'Strict-Transport-Security': 'max-age=31536000',

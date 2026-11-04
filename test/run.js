@@ -590,6 +590,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   r = await getn('/about'); chk('site directory without a slash redirects to the slash', r.status === 301 && r.headers.get('location') === '/about/');
   r = await getn('/images/logo-horizontal.png'); chk('images are cached for a year', r.status === 200 && /max-age=31536000, immutable/.test(r.headers.get('cache-control')));
   r = await getn('/fonts/PlusJakartaSans-Variable.woff2'); chk('fonts are cached for a year', r.status === 200 && /immutable/.test(r.headers.get('cache-control')));
+  r = await fetch(base + '/', { headers: { 'accept-encoding': 'gzip' } }); chk('site pages are compressed when the browser accepts it', r.status === 200 && r.headers.get('content-encoding') === 'gzip');
+  r = await fetch(base + '/llms-full.txt'); chk('llms-full.txt is served as text', r.status === 200 && /BluRidge Funding LLC/.test(await r.text()));
   r = await getn('/styles.css'); chk('styles are cached for a day', r.status === 200 && r.headers.get('cache-control') === 'public, max-age=86400');
   r = await getn('/.well-known/security.txt'); chk('security.txt is served', r.status === 200 && /Contact:/.test(await r.text()));
   r = await getn('/sitemap.xml'); const smap = await r.text(); chk('sitemap lists the tools and not the old pages', r.status === 200 && /bluridgefunding\.com\/request</.test(smap) && /bluridgefunding\.com\/statement</.test(smap) && !/submit-deal|\/personal-financial-statement\//.test(smap));
