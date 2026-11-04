@@ -569,9 +569,7 @@ footer .foot-logo{width:230px;height:auto;margin-bottom:.4rem}
 .mo .card.link.in:hover{transform:translateY(-4px)!important}
 .hero-home .hero-copy{animation:heroIn .9s ease both}
 @keyframes heroIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.hero-home{background-size:106%;animation:heroDrift 22s ease-out both}
-@keyframes heroDrift{to{background-size:100%}}
-@media (prefers-reduced-motion:reduce){.hero-home .hero-copy,.hero-home{animation:none}}
+@media (prefers-reduced-motion:reduce){.hero-home .hero-copy{animation:none}}
 
 /* Editorial splits, numbered steps, row lists */
 .split{display:grid;grid-template-columns:1.05fr 1fr;gap:4rem;align-items:center}
@@ -649,3 +647,6 @@ footer .foot-logo{width:230px;height:auto;margin-bottom:.4rem}
  .calc-wrap .calc>.calc-out{grid-column:2;grid-row:3/span 8;position:sticky;top:96px;margin-top:0}
  .calc-wrap .calc .row{grid-template-columns:1fr}
 }
+
+.proof-dots button{width:10px;height:10px;padding:7px;box-sizing:content-box;background-clip:content-box}
+.proof-dots{gap:0}.proof-dots button{flex:0 0 auto;min-width:24px;min-height:24px;width:24px;height:24px;box-sizing:border-box;padding:7px;background-clip:content-box}
