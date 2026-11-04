@@ -495,3 +495,18 @@ table.params tr.hl td{background:rgba(201,169,98,.14);color:var(--charcoal);font
 .cta-call a{color:var(--gold);font-weight:700;text-decoration:none}
 .cta-call a:hover{color:var(--gold-light)}
 .tool-disclaim{font-size:.85rem;color:var(--ridge);border-top:1px solid rgba(93,109,126,.2);padding-top:.9rem;margin-top:1.6rem}
+
+/* v-review fixes (Nov 2026) */
+.cta-band{background:linear-gradient(135deg,var(--blu),var(--ridge));border-radius:18px;padding:3.2rem 2.6rem;text-align:center;color:var(--white);position:relative;overflow:hidden}
+.cta-band::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(circle at 72% 28%,rgba(201,169,98,.24),transparent 50%)}
+.cta-band .inner{position:relative;z-index:2}
+.cta-band h2{color:var(--white);font-size:clamp(1.8rem,3.2vw,2.4rem)}
+.cta-band p{font-size:1.08rem;margin:.9rem auto 1.7rem;max-width:560px;color:rgba(255,255,255,.92)}
+.cta-band .btn+.btn{margin-left:.5rem}
+.section-head h2::after{margin-left:0;margin-right:0}
+.section-head.center h2::after{margin-left:auto;margin-right:auto}
+.proof-source{display:block;margin-top:.35rem}
+.tool-disclaim{max-width:var(--maxw);margin-left:auto;margin-right:auto;padding-left:28px;padding-right:28px;box-sizing:border-box}
+@media(max-width:560px){.hero-photo .btn{display:block;width:100%;margin:0 0 .7rem;text-align:center}.cta-band .btn{display:block;margin:0 0 .7rem}.cta-band .btn+.btn{margin-left:0}}
+.proof-nav.prev{left:-52px}.proof-nav.next{right:-52px}
+.proof-source{color:#AEBBC7}
