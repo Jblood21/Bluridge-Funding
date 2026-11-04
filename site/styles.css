@@ -158,7 +158,7 @@ footer .wm .b{color:var(--cream)}
 footer .wm .r{color:var(--cream)}
 footer .wm .fund{color:var(--accent);font-weight:500;letter-spacing:0.18em;font-size:1.05rem}
 footer .tag{color:var(--gold);font-size:.92rem;margin-top:.35rem;font-style:italic}
-footer h5{color:var(--cream);font-size:.76rem;letter-spacing:.13em;text-transform:uppercase;margin-bottom:1rem;font-weight:600}
+footer h5,footer .foot-h{color:var(--cream);font-size:.76rem;letter-spacing:.13em;text-transform:uppercase;margin-bottom:1rem;font-weight:600}
 footer ul{list-style:none}
 footer li{margin-bottom:.55rem}
 footer a{font-size:.9rem;transition:color .2s}
@@ -634,3 +634,18 @@ footer .foot-logo{width:230px;height:auto;margin-bottom:.4rem}
 .prose a,.answer a,.midcta a,.deal-more,.related-reading a:not(.card),.faq a,.calc-note a{color:var(--link)}
 .prose a,.answer a,.faq a{text-decoration:underline;text-underline-offset:2px}
 .rr-scroll{position:relative}
+
+/* Calculators: workbench layout */
+.calc-wrap{counter-reset:cw}
+.calc-wrap .calc{counter-increment:cw;position:relative;border:1px solid rgba(26,37,47,.08);border-top:3px solid var(--gold);box-shadow:var(--shadow-md);padding:2.2rem}
+.calc-wrap .calc>h3::before{content:"0" counter(cw);display:inline-block;margin-right:.7rem;font-size:1rem;font-weight:800;color:var(--gold-ink);letter-spacing:.06em;vertical-align:.12em}
+.calc-wrap .calc-out{background:linear-gradient(160deg,#16212b,#22344a);box-shadow:var(--shadow-md);position:relative;overflow:hidden}
+.calc-wrap .calc-out::after{content:"";position:absolute;right:-50px;top:-50px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(201,169,98,.22),transparent 70%)}
+.calc-wrap .calc-out .big span:last-child{font-size:1.7rem}
+@media(min-width:1000px){
+ .calc-wrap .calc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:2.6rem;align-items:start}
+ .calc-wrap .calc>*{grid-column:1}
+ .calc-wrap .calc>h3,.calc-wrap .calc>.sub,.calc-wrap .calc>.calc-note{grid-column:1/-1}
+ .calc-wrap .calc>.calc-out{grid-column:2;grid-row:3/span 8;position:sticky;top:96px;margin-top:0}
+ .calc-wrap .calc .row{grid-template-columns:1fr}
+}
