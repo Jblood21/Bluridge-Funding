@@ -371,6 +371,8 @@ table.params tr.hl td{background:rgba(201,169,98,.14);color:var(--charcoal);font
   body{background:#fff}
   .db-paper{box-shadow:none;border:none;max-width:100%;padding:0}
   .section{padding:0}
+  .tool-disclaim,.mf-grid{display:none!important}
+  .db-paper{zoom:1.12}
 }
 
 /* Financing dropdown */
@@ -650,3 +652,22 @@ footer .foot-logo{width:230px;height:auto;margin-bottom:.4rem}
 
 .proof-dots button{width:10px;height:10px;padding:7px;box-sizing:content-box;background-clip:content-box}
 .proof-dots{gap:0}.proof-dots button{flex:0 0 auto;min-width:24px;min-height:24px;width:24px;height:24px;box-sizing:border-box;padding:7px;background-clip:content-box}
+
+/* Ready to move forward */
+#move-forward .section-head{margin-bottom:1.8rem}
+.mf-lede{max-width:640px;margin:.6rem 0 0;color:var(--ridge);font-size:1.08rem}
+.mf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;align-items:stretch}
+.mf-card{background:var(--white);border:1px solid rgba(26,37,47,.12);border-radius:14px;padding:1.8rem 1.7rem;display:flex;flex-direction:column}
+.mf-card .btn{margin-top:auto;align-self:flex-start}
+.mf-card p{margin:0 0 1.2rem}
+.mf-card .mf-time{font-weight:700;color:var(--charcoal);margin:0 0 .7rem}
+.mf-card h3{margin:.2rem 0 .3rem;font-size:1.45rem}
+.mf-tag{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--gold-ink,var(--ridge))}
+.mf-best{border:2px solid var(--gold)}
+.mf-after{margin:1.8rem 0 0;max-width:760px}
+.mf-alt{margin:.7rem 0 0;font-size:.9rem;color:var(--ridge)}
+.mf-alt a{text-decoration:underline;font-weight:600}
+@media(max-width:860px){.mf-grid{grid-template-columns:1fr}.mf-card .btn{align-self:stretch;text-align:center}}
+
+.db-stepup{margin:1rem 0 0;font-size:.92rem;color:var(--ridge)}.db-stepup a{text-decoration:underline;font-weight:600}
+@media print{.db-stepup{display:none!important}}

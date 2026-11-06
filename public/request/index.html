@@ -595,7 +595,8 @@ function plain(){
   L.push('');L.push('Prepared from borrower-provided estimates. Not verified.');
   return L.join('\n');
 }
-function printIt(){document.body.classList.add('printing');var done=function(){document.body.classList.remove('printing');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(function(){window.print()},60)}
+function fitSum(on){var e=document.querySelector('.sum');if(!e)return;e.style.zoom='';if(!on)return;var h=e.getBoundingClientRect().height;if(!h)return;var z=Math.min(1.25,820/h);if(z>1.04){e.style.zoom=String(Math.round(z*100)/100);var h2=e.getBoundingClientRect().height;if(h2>840)e.style.zoom=String(Math.max(1,Math.round(z*840/h2*100)/100))}}
+function printIt(){document.body.classList.add('printing');fitSum(true);var done=function(){document.body.classList.remove('printing');fitSum(false);window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(function(){window.print()},60)}
 
 /* ---------- events ---------- */
 var root=$('#root');
@@ -630,7 +631,7 @@ root.addEventListener('click',function(e){
   else if(b.id==='print')printIt();
   else if(b.id==='resend'){if(!A._busy)sendCode()}
 });
-window.__bluridgeRender=function(ans){Object.keys(A).forEach(function(k){delete A[k]});Object.keys(ans||{}).forEach(function(k){A[k]=ans[k]});A.step=SUM;SAVED=null;render();return {summary:plain(),facts:facts()}};
+window.__bluridgeRender=function(ans){Object.keys(A).forEach(function(k){delete A[k]});Object.keys(ans||{}).forEach(function(k){A[k]=ans[k]});A.step=SUM;SAVED=null;render();fitSum(true);return {summary:plain(),facts:facts()}};
 render();
 })();
 </script>
