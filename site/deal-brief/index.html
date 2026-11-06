@@ -239,10 +239,10 @@ if(TURNSTILE_SITE_KEY){
 <div class="db-out-actions">
 <button type="button" class="btn btn-gold" id="printBtn">Download / print brief</button>
 <button type="button" class="btn btn-charcoal" id="sendBtn">Send to BluRidge for review</button>
-<button type="button" class="btn btn-outline-dark" id="emailSelfBtn">Email this brief to myself</button>
+<button type="button" class="btn btn-outline-dark" id="emailSelfBtn">Copy brief text</button>
 <button type="button" class="db-edit" id="editBtn">Edit answers</button>
 </div>
-<p class="db-stepup">Want the most accurate direction on your options? <a href="/apply">Start the Full Deal Package</a>, about 20 minutes, and take it all the way to a term sheet.</p>
+<p class="db-stepup">Want a term sheet or letter of intent? <a href="/apply">Start the Full Deal Package</a>, about 20 minutes.</p>
 <div class="db-send-panel" id="sendPanel" style="display:none">
 <h3>Send your brief for a straight answer</h3>
 <p>Add your contact details and we will review the brief and get back to you, usually within one business day. Your contact information stays with us and is never printed on the brief.</p>
@@ -389,8 +389,11 @@ if((a.getAttribute('href')||'')==='/schedule/')brTrack('schedule_click');
     var pv2=(window.dbPrio&&dbPrio.value())||''; if(pv2) lines.push('Borrower priorities: '+pv2);
     if(d.deal_notes) lines.push('Notes: '+d.deal_notes);
     lines.push('','Built with the BluRidge Deal Brief Builder','bluridgefunding.com  385-220-5352');
-    window.location.href='mailto:?subject='+encodeURIComponent('My commercial deal brief')+'&body='+encodeURIComponent(lines.join('\n'));
-    if(window.brTrack)brTrack('brief_emailed');
+    var txt=lines.join('\n'), btn=document.getElementById('emailSelfBtn'), old=btn.getAttribute('data-l')||btn.textContent;
+    btn.setAttribute('data-l',old);
+    function ok(){ btn.textContent='Copied. Paste it into an email or note.'; setTimeout(function(){ btn.textContent=old; },4000); if(window.brTrack)brTrack('brief_copied'); }
+    function fallback(){ var t=document.createElement('textarea'); t.value=txt; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); var good=false; try{ good=document.execCommand('copy'); }catch(e){} document.body.removeChild(t); if(good) ok(); else btn.textContent='Copy failed. Use Print / Save as PDF instead.'; }
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(ok,fallback); } else fallback();
   });
   document.getElementById('sendConfirmBtn').addEventListener('click',function(){
     if(document.getElementById('company_website_hp').value) return; // honeypot
