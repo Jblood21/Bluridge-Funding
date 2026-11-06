@@ -77,6 +77,11 @@ Use your own email and cell number.
 3. A notice appears in Slack with your name, phone, "financing request" and a link. Open the link. It asks for the admin sign-in, then shows the PDF.
 4. Start a second request with the same email in the same browser. The button says **Show my summary** and no code is needed.
 
+**Loan packet**
+A. Open `/apply`, walk through a purchase or refinance, and send it with your own email and cell. After the code, a 4-page PDF (deal, income statement, PFS, what to gather next) arrives by email.
+B. Slack shows "loan packet" with your name, phone and a link, and no dollar figures. `/admin` lists it under kind "Loan packet".
+C. Check the debt coverage figure on page 2. It is an illustration at 7.5% over 25 years, set by `ILLUS_RATE` and `ILLUS_YEARS` in `src/apply/head.js`. Change them there, then run `node scripts/build-apply.js`.
+
 **Statement**
 5. On the request summary choose **Continue to the personal financial statement**. It opens `/statement` with your name, email and phone filled in, and the address bar no longer shows the long link.
 6. Go to the last section and send it. No code is needed, because the same email is already confirmed.
@@ -108,6 +113,7 @@ Use your own email and cell number.
 ```
 npm install
 npm test
+npm run test:packet   # loan packet walkthroughs: purchase, business refinance, cash-out, construction
 ```
 
 Needs Chromium (set `CHROMIUM_PATH` if it is not at `/opt/pw-browsers/chromium`) and `pdftotext`/`pdfinfo` for the PDF checks. The tests use an in-memory Postgres and stand-ins for Resend and Slack. They cover: both full flows, codes (wrong, expired, locked, rate limits), the shared pass, both PDFs, storage, the admin pages, Slack contents for both tools, the prefill link, retention, the security headers, mobile width, and an accessibility scan of both pages.

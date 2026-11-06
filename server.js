@@ -19,12 +19,12 @@ const { purge } = require('./lib/purge');
 const { adminRouter } = require('./lib/admin');
 const { handleDeal } = require('./lib/deal');
 
-// Two tools share this service. Each page has its own inline script, so each gets its own script hash.
-const PAGES = { '/request': path.join(__dirname, 'public', 'request', 'index.html'), '/statement': path.join(__dirname, 'public', 'statement', 'index.html') };
+// Three tools share this service. Each page has its own inline script, so each gets its own script hash.
+const PAGES = { '/request': path.join(__dirname, 'public', 'request', 'index.html'), '/statement': path.join(__dirname, 'public', 'statement', 'index.html'), '/apply': path.join(__dirname, 'public', 'apply', 'index.html') };
 const SITE_DIR = path.join(__dirname, 'site');
 // The marketing site's page policy (it was the site's _headers file). Koalendar books calls.
 const SITE_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://koalendar.com https://challenges.cloudflare.com https://static.cloudflareinsights.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://koalendar.com https://*.koalendar.com https://fonts.googleapis.com; img-src 'self' data: https://koalendar.com https://*.koalendar.com https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self' data: https://koalendar.com https://*.koalendar.com https://fonts.gstatic.com; connect-src 'self' https://koalendar.com https://*.koalendar.com https://cloudflareinsights.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src https://koalendar.com https://*.koalendar.com https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests";
-const KINDS = ['statement', 'request'];
+const KINDS = ['statement', 'request', 'packet'];
 const PURPOSES = ['buy', 'build', 'rehab', 'refi', 'cash'];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const phoneDigits = (v) => { const d = String(v || '').replace(/\D/g, ''); return d.length === 11 && d[0] === '1' ? d.slice(1) : d; };
@@ -89,6 +89,48 @@ function checkRequest(b, email) {
       assets: null, liabilities: null, netWorth: null, income: null, ...CONSENT_FIELDS(c),
     },
     payload: { schema: 'request.v1', sentAt: new Date().toISOString(), answers: a },
+  };
+}
+
+// ---- The loan packet: deal, income statement and personal financial statement in one record ----
+const PROP_KEYS = ['pn', 'pt', 'pv', 'pm', 'pp', 'pr'];
+const CTRL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g;
+function cleanPacket(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  let n = 0;
+  for (const k of Object.keys(raw)) {
+    if (!/^[a-zA-Z]{2,14}$/.test(k) || k === 'step' || ++n > 300) continue;
+    const v = raw[k];
+    if (k === 'rank') { if (Array.isArray(v)) out.rank = v.filter((x) => typeof x === 'string').slice(0, 10).map((x) => x.slice(0, 60)); continue; }
+    if (k === 'props') {
+      if (Array.isArray(v)) out.props = v.slice(0, 25).map((p) => { const o = {}; if (p && typeof p === 'object' && !Array.isArray(p)) for (const q of PROP_KEYS) if (typeof p[q] === 'string') o[q] = p[q].replace(CTRL, ' ').slice(0, 200); return o; });
+      continue;
+    }
+    if (typeof v === 'string') out[k] = v.replace(CTRL, ' ').slice(0, 2000);
+    else if (typeof v === 'boolean') out[k] = v;
+  }
+  return out;
+}
+
+function checkPacket(b, email) {
+  const c = b.consent;
+  if (!c || c.given !== true || typeof c.text !== 'string' || !c.text) return { error: 'Something was missing from your packet. Refresh the page and try again.' };
+  const a = cleanPacket(b.answers);
+  if (!PURPOSES.includes(a.purpose)) return { error: 'Something was missing from your packet. Refresh the page and try again.' };
+  if (!a.name || !String(a.name).trim()) return { error: 'Add your name.' };
+  if (a.consent !== 'yes' && a.consent !== true) return { error: 'Check the box to send your packet.' };
+  if (phoneDigits(a.phone).length !== 10) return { error: 'Enter your 10-digit phone number, like 801-555-0142' };
+  if (JSON.stringify(a).length > 150_000) return { error: 'Something was too large to send. Refresh the page and try again.' };
+  a.email = email;                                    // always the address the person confirmed
+  return {
+    answers: a,
+    row: {
+      name: trunc(a.name, 200), business: trunc(a.entity, 200), phone: dashed(phoneDigits(a.phone)),
+      address: trunc([a.addr, a.city, a.state].filter(Boolean).join(', '), 300) || null, asOf: null,
+      assets: null, liabilities: null, netWorth: null, income: null, ...CONSENT_FIELDS(c),   // the money columns are filled from the finished packet
+    },
+    payload: { schema: 'packet.v1', sentAt: new Date().toISOString(), answers: a },
   };
 }
 
@@ -202,7 +244,7 @@ function buildApp(db) {
     if (!hasToken && !/^\d{6}$/.test(String(b.code || ''))) return res.status(400).json({ error: 'code', message: 'Enter the 6-digit code from your email, like 123456' });
 
     // Check the document first, so a bad one never uses up a code.
-    const doc = kind === 'request' ? checkRequest(b, email) : checkStatement(b, email);
+    const doc = kind === 'request' ? checkRequest(b, email) : kind === 'packet' ? checkPacket(b, email) : checkStatement(b, email);
     if (doc.error) return bad(doc.error);
 
     // A confirmed address can send only so many in a day. This keeps one address from filling the database.
@@ -229,8 +271,9 @@ function buildApp(db) {
 
     let made;
     try {
-      made = kind === 'request'
-        ? await pdf.renderRequestPdf(doc.answers, `http://127.0.0.1:${req.socket.localPort}`)
+      const base = `http://127.0.0.1:${req.socket.localPort}`;
+      made = kind === 'request' ? await pdf.renderRequestPdf(doc.answers, base)
+        : kind === 'packet' ? await pdf.renderPacketPdf(doc.answers, base)
         : { pdf: await pdf.renderPdf(b.html) };
     } catch (e) {
       console.error('pdf failed:', e.message);
@@ -238,7 +281,11 @@ function buildApp(db) {
       return res.status(500).json({ error: 'pdf', message: `We couldn't create your PDF. Try again in a minute, or ${callUs}.` });
     }
     const pdfBuf = made.pdf;
-    if (kind === 'request') { doc.payload.summary = String(made.summary || '').slice(0, 20000); doc.payload.facts = made.facts || {}; }
+    if (kind === 'request' || kind === 'packet') { doc.payload.summary = String(made.summary || '').slice(0, 20000); doc.payload.facts = made.facts || {}; }
+    if (kind === 'packet') {                                  // the packet page worked these out from the checked answers
+      const f = made.facts || {}, big = (x) => (x === '' || x == null ? null : int(Number(x)));
+      Object.assign(doc.row, { asOf: trunc(f.asOf, 20) || null, assets: big(f.totalAssets), liabilities: big(f.totalLiabilities), netWorth: big(f.netWorth), income: big(f.annualIncome) });
+    }
 
     const src = source.parse(b.src);
     let id;
@@ -261,8 +308,10 @@ function buildApp(db) {
     const contact = { name: doc.row.name, phone: doc.row.phone };
     let emailed = true;
     try {
-      const attachment = [{ filename: kind === 'request' ? 'BluRidge-Financing-Request.pdf' : 'BluRidge-Personal-Financial-Statement.pdf', content: pdfBuf.toString('base64') }];
-      const cm = kind === 'request' ? mail.requestEmail({ name: contact.name, wantsStatement: doc.wantsStatement }) : mail.clientEmail(contact);
+      const FILES = { request: 'BluRidge-Financing-Request.pdf', packet: 'BluRidge-Loan-Packet.pdf', statement: 'BluRidge-Personal-Financial-Statement.pdf' };
+      const attachment = [{ filename: FILES[kind], content: pdfBuf.toString('base64') }];
+      const cm = kind === 'request' ? mail.requestEmail({ name: contact.name, wantsStatement: doc.wantsStatement })
+        : kind === 'packet' ? mail.packetEmail({ name: contact.name }) : mail.clientEmail(contact);
       await mail.send({ to: email, subject: cm.subject, text: cm.text, html: cm.html, replyTo: config.replyTo || undefined, attachments: attachment });
     } catch (e) { emailed = false; console.error('client email failed:', e.message); }
     try {

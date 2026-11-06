@@ -1,6 +1,6 @@
 # BluRidge tools: privacy and retention language
 
-Covers both tools: the financing request (`/request`) and the Personal Financial Statement Builder (`/statement`).
+Covers three tools: the financing request (`/request`), the Personal Financial Statement Builder (`/statement`), and the loan packet (`/apply`).
 Status: draft for Alan's review. Not legal advice. Have counsel confirm before either tool launches.
 This replaces `bluridge-pfs-privacy-and-retention.md`. The tools now promise only what the system enforces.
 
@@ -21,6 +21,9 @@ Questions about your information? Call us at 385-220-5352.
 **Consent boxes** (consent version `2026-10.3`, stored with every record)
 - Request: By checking this box, you agree that BluRidge Funding may contact you at the email and phone number you provided, by phone call or text message (SMS), sometimes using automated technology, about your inquiry and related financing services, including marketing messages. Consent is not a condition of getting financing. Msg & data rates may apply. Reply STOP to opt out.
 - Statement: By checking this box, you agree to send your statement to BluRidge Funding. There is no obligation.
+- Loan packet (consent version `2026-11.1`): By checking this box, you agree to send this loan packet to BluRidge Funding, and you agree that BluRidge Funding may contact you at the email and phone number you provided, by phone call or text message (SMS), sometimes using automated technology, about your inquiry and related financing services, including marketing messages. Consent is not a condition of getting financing. Msg & data rates may apply. Reply STOP to opt out.
+
+**Loan packet notes.** The packet holds the most sensitive set of data of the three tools: deal details, income and expenses, and a full personal financial statement. It is stored as one record of kind `packet` and follows the same 90-day retention and admin audit log. The Slack notice carries name, phone, kind and a sign-in link only, never a financial figure. The packet PDF is emailed to the person who entered it. Have counsel confirm the consent wording and the 90-day retention for this data before launch.
 
 **Statement tool FAQ, "Who sees my information?"** Only you, until you choose to share your finished statement. We don't see what you type while you fill it out, and closing the tab clears your entries. If you choose to send it to BluRidge Funding, you confirm your email with a one-time code, and we receive the finished statement and nothing else. We email you a PDF copy. We keep our copy in this tool for 90 days, then delete it. If we work together, it moves to your loan file, which we keep as the law requires.
 
